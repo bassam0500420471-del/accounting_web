@@ -1,7 +1,8 @@
 {% extends "layout/base.html" %}
+{% load i18n %}
 
 {% block title %}
-    تقرير المبيعات الضريبية
+    {% trans "تقرير المبيعات الضريبية" %}
 {% endblock %}
 
 {% block content %}
@@ -761,7 +762,7 @@ body {
 </style>
 
 
-<div class="sales-vat-page">
+<div class="sales-vat-page" dir="{% if LANGUAGE_CODE == 'ar' %}rtl{% else %}ltr{% endif %}">
 
     <div class="sales-vat-wrapper">
 
@@ -781,11 +782,11 @@ body {
             <div>
 
                 <h3>
-                    تقرير المبيعات الضريبية
+                    {% trans "تقرير المبيعات الضريبية" %}
                 </h3>
 
                 <p>
-                    تقرير المبيعات والفواتير والضريبة خلال الفترة المحددة
+                    {% trans "تقرير المبيعات والفواتير والضريبة خلال الفترة المحددة" %}
                 </p>
 
             </div>
@@ -802,7 +803,8 @@ body {
 
             <div class="sales-vat-card-header">
 
-                تقرير المبيعات الضريبية
+                {% trans "تقرير المبيعات الضريبية" %}
+
 
             </div>
 
@@ -826,7 +828,7 @@ body {
 
                             <label class="form-label">
 
-                                من تاريخ
+                                {% trans "من تاريخ" %}
 
                             </label>
 
@@ -846,7 +848,7 @@ body {
 
                             <label class="form-label">
 
-                                إلى تاريخ
+                                {% trans "إلى تاريخ" %}
 
                             </label>
 
@@ -870,7 +872,7 @@ body {
                             >
 
                                 🔍
-                                عرض التقرير
+                                {% trans "عرض التقرير" %}
 
                             </button>
 
@@ -906,35 +908,35 @@ body {
                             <tr>
 
                                 <th>
-                                    التاريخ
+                                    {% trans "التاريخ" %}
                                 </th>
 
                                 <th>
-                                    النوع
+                                    {% trans "النوع" %}
                                 </th>
 
                                 <th>
-                                    الرقم
+                                    {% trans "الرقم" %}
                                 </th>
 
                                 <th>
-                                    منشئ الفاتورة
+                                    {% trans "منشئ الفاتورة" %}
                                 </th>
 
                                 <th>
-                                    طريقة الدفع
+                                    {% trans "طريقة الدفع" %}
                                 </th>
 
                                 <th>
-                                    قبل الضريبة
+                                    {% trans "قبل الضريبة" %}
                                 </th>
 
                                 <th>
-                                    الضريبة
+                                    {% trans "الضريبة" %}
                                 </th>
 
                                 <th>
-                                    بعد الضريبة
+                                    {% trans "بعد الضريبة" %}
                                 </th>
 
                             </tr>
@@ -966,17 +968,20 @@ body {
                                     >
 
                                         <option value="">
-                                            الكل
+                                            {% trans "الكل" %}
                                         </option>
 
-                                        <option value="فاتورة بيع">
-                                            فاتورة بيع
-                                        </option>
+<option value="فاتورة بيع">
+    {% trans "فاتورة بيع" %}
+</option>
 
-                                        <option value="مرتجع بيع">
-                                            مرتجع بيع
-                                        </option>
+<option value="فاتورة نقاط بيع">
+    {% trans "فاتورة نقاط بيع" %}
+</option>
 
+<option value="مرتجع بيع">
+    {% trans "مرتجع بيع" %}
+</option>
                                     </select>
 
                                 </th>
@@ -1069,10 +1074,17 @@ body {
                                 </td>
 
 
-                                <td>
-                                    {{ row.type }}
-                                </td>
-
+<td>
+    {% if row.type == "فاتورة بيع" %}
+        {% trans "فاتورة بيع" %}
+    {% elif row.type == "فاتورة نقاط بيع" %}
+        {% trans "فاتورة نقاط بيع" %}
+    {% elif row.type == "مرتجع بيع" %}
+        {% trans "مرتجع بيع" %}
+    {% else %}
+        {{ row.type }}
+    {% endif %}
+</td>
 
                                 <td>
                                     {{ row.number }}
@@ -1121,7 +1133,7 @@ body {
                                     class="sales-vat-empty"
                                 >
 
-                                    لا توجد بيانات
+                                    {% trans "لا توجد بيانات" %}
 
                                 </td>
 
@@ -1146,7 +1158,7 @@ body {
                                     class="text-center"
                                 >
 
-                                    الإجمالي
+                                    {% trans "الإجمالي" %}
 
                                 </td>
 

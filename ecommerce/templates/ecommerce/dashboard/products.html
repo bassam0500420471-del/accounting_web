@@ -728,36 +728,44 @@
    اسم المنتج
    ========================================================== */
 
-.product-name {
-    font-weight: bold;
+/* ==========================================================
+   وصف المنتج
+   ========================================================== */
 
+.product-description {
+    margin: 0 0 10px;
     font-size: 15px;
-
-    margin-bottom: 8px;
-
-    white-space: normal;
-
-    overflow: hidden;
-
-    line-height: 1.5;
-
-    min-height: 22px;
-
-    max-height: 67px;
-
-    display: -webkit-box;
-
-    -webkit-box-orient: vertical;
-
-    -webkit-line-clamp: 3;
-
+    line-height: 1.8;
+    color: #222222;
+    font-weight: 600;
+    text-align: start;
     overflow-wrap: anywhere;
-
-    word-break: break-word;
-
-    cursor: help;
+}
+.product-description-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    white-space: normal;
 }
 
+.product-description-text.expanded {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+}
+
+.product-description-toggle {
+    display: none;
+    margin-top: 3px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #198754;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
 
 /* ==========================================================
    المنتج المخفي
@@ -1059,7 +1067,47 @@
 
     font-weight: bold;
 }
+.selector-product-offer-price {
+    color: #dc3545;
 
+    font-size: 12px;
+
+    font-weight: bold;
+
+    margin-top: 7px;
+}
+
+.selector-product-offer-input {
+    width: 100%;
+
+    margin-top: 8px;
+
+    padding: 9px;
+
+    border: 1px solid #ced4da;
+
+    border-radius: 8px;
+
+    box-sizing: border-box;
+
+    direction: ltr;
+
+    text-align: center;
+
+    font-size: 14px;
+
+    font-weight: bold;
+
+    background: #fff;
+}
+
+.selector-product-offer-input:focus {
+    outline: none;
+
+    border-color: #198754;
+
+    box-shadow: 0 0 0 3px rgba(25,135,84,.12);
+}
 
 .selector-product-check {
     position: absolute;
@@ -1593,7 +1641,21 @@
                                 {{ item_product.product                |store_product_name }}
                             </div>
 
-
+{% if item_product.product.description %}
+    <div class="product-description">
+        <div class="product-description-text">
+            {{ item_product.product.description|linebreaksbr }}
+        </div>
+        <button
+            type="button"
+            class="product-description-toggle"
+            data-more="عرض المزيد"
+            data-less="عرض أقل"
+        >
+            عرض المزيد
+        </button>
+    </div>
+{% endif %}
                             <!-- ==================================================
                                  أسعار المنتج والعرض
                                  ================================================== -->
@@ -1769,7 +1831,21 @@
                             {{ item_product.product                |store_product_name }}
                         </div>
 
-
+{% if item_product.product.description %}
+    <div class="product-description">
+        <div class="product-description-text">
+            {{ item_product.product.description|linebreaksbr }}
+        </div>
+        <button
+            type="button"
+            class="product-description-toggle"
+            data-more="عرض المزيد"
+            data-less="عرض أقل"
+        >
+            عرض المزيد
+        </button>
+    </div>
+{% endif %}
                         <div class="product-price">
 
                             {{ item_product.product.sale_price }}
@@ -2089,6 +2165,9 @@ else {
 
 }
 
+modal.classList.add("show");
+
+}
 
 /* ==========================================================
    إغلاق نافذة التصنيفات
@@ -2363,11 +2442,50 @@ function loadCategoryProducts(
 
                         ${
                             product.sale_price
-                            ?? ""
+                            ? `السعر الأصلي: ${escapeHTML(product.sale_price)}`
+                            : ""
                         }
 
                     </div>
 
+                    ${
+                        currentSpecialSection === "offer"
+                        ? `
+                            <div class="selector-product-offer-price">
+
+                                ${
+                                    product.offer_price
+                                    ? `سعر العرض الحالي: ${escapeHTML(product.offer_price)}`
+                                    : "لم يُحدد سعر عرض بعد"
+                                }
+
+                            </div>
+
+                            <input
+                                type="number"
+                                class="selector-product-offer-input"
+                                data-product-id="${product.id}"
+                                value="${escapeHTML(product.offer_price || "")}"
+                                min="0.01"
+                                step="0.01"
+                                placeholder="أدخل سعر العرض"
+                                onclick="event.stopPropagation()"
+                            >
+                            <label style="display:block; margin-top:10px; font-size:12px; font-weight:bold;">
+                                تاريخ ووقت انتهاء العرض
+                            </label>
+
+                            <input
+                                type="datetime-local"
+                                class="selector-product-offer-end"
+                                data-product-id="${product.id}"
+                                value="${escapeHTML(product.offer_end_at || "")}"
+                                onclick="event.stopPropagation()"
+                                style="width:100%; padding:9px; margin-top:5px; border:1px solid #ced4da; border-radius:8px; direction:ltr; box-sizing:border-box;"
+                            >
+                        `
+                        : ""
+                    }
                 `;
 
 
@@ -2484,17 +2602,53 @@ function saveSpecialProducts(
 
     const productIds = [];
 
+    const offerPrices = {};
+    const offerEndTimes = {};
 
-    selectedCards.forEach(
-        function(card) {
 
-            productIds.push(
-                card.dataset.productId
-            );
+selectedCards.forEach(
+    function(card) {
 
+        const productId =
+            card.dataset.productId;
+
+        productIds.push(
+            productId
+        );
+
+
+        if (currentSpecialSection === "offer") {
+
+            const priceInput =
+                card.querySelector(
+                    ".selector-product-offer-input"
+                );
+
+
+            if (!priceInput || !priceInput.value.trim()) {
+
+                return;
+
+            }
+
+
+            offerPrices[productId] =
+                priceInput.value.trim();
+            const endTimeInput =
+                card.querySelector(
+                    ".selector-product-offer-end"
+                );
+
+            if (!endTimeInput || !endTimeInput.value.trim()) {
+                return;
+            }
+
+            offerEndTimes[productId] =
+                endTimeInput.value.trim();
         }
-    );
 
+    }
+);
 
     if (!productIds.length) {
 
@@ -2506,7 +2660,27 @@ function saveSpecialProducts(
 
     }
 
+if (currentSpecialSection === "offer") {
 
+    if (Object.keys(offerPrices).length !== productIds.length) {
+
+        alert(
+            "من فضلك أدخل سعر العرض لكل المنتجات المختارة."
+        );
+
+        return;
+
+    }
+    if (Object.keys(offerEndTimes).length !== productIds.length) {
+
+        alert(
+            "من فضلك حدد تاريخ ووقت انتهاء العرض لكل المنتجات المختارة."
+        );
+
+        return;
+
+    }
+}
     if (!currentSpecialSection) {
 
         alert(
@@ -2559,30 +2733,36 @@ function saveSpecialProducts(
                 section:
                     currentSpecialSection,
 
-                product_ids:
-                    productIds,
+product_ids:
+    productIds,
 
+offer_prices:
+    offerPrices,
+                offer_end_times:
+                    offerEndTimes,
             }),
 
         }
     )
 
-    .then(response => {
+.then(response => {
+
+    return response.json().then(data => {
 
         if (!response.ok) {
 
             throw new Error(
-                "فشل الحفظ. HTTP "
-                + response.status
+                data.message
+                || "فشل الحفظ."
             );
 
         }
 
+        return data;
 
-        return response.json();
+    });
 
-    })
-
+})
     .then(data => {
 
         if (data.success) {
@@ -2621,10 +2801,10 @@ function saveSpecialProducts(
         );
 
 
-        alert(
-            "حدث خطأ أثناء الاتصال بالخادم."
-        );
-
+alert(
+    error.message
+    || "حدث خطأ أثناء الاتصال بالخادم."
+);
 
         if (saveButton) {
 
@@ -3229,7 +3409,58 @@ if (categoryProductsModal) {
     );
 
 }
+/* ==========================================================
+   توسيع واختصار وصف المنتجات
+   ========================================================== */
 
+document.querySelectorAll(".product-description").forEach(
+    function(description) {
+
+        const text = description.querySelector(
+            ".product-description-text"
+        );
+
+        const button = description.querySelector(
+            ".product-description-toggle"
+        );
+
+        if (!text || !button) {
+            return;
+        }
+
+        if (text.scrollHeight > text.clientHeight + 1) {
+            button.style.display = "inline-block";
+        }
+
+    }
+);
+
+
+document.addEventListener("click", function(event) {
+
+    const button = event.target.closest(
+        ".product-description-toggle"
+    );
+
+    if (!button) {
+        return;
+    }
+
+    const description = button.closest(
+        ".product-description"
+    );
+
+    const text = description.querySelector(
+        ".product-description-text"
+    );
+
+    text.classList.toggle("expanded");
+
+    button.textContent = text.classList.contains("expanded")
+        ? button.dataset.less
+        : button.dataset.more;
+
+});
 </script>
 
 

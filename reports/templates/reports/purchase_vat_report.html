@@ -1,7 +1,7 @@
 {% extends "layout/base.html" %}
-
-{% block title %}تقرير المشتريات الضريبية{% endblock %}
-
+{% load i18n %}
+{% get_current_language as CURRENT_LANGUAGE %}
+{% block title %}{% trans "Purchase VAT Report" %}{% endblock %}
 {% block content %}
 
 <style>
@@ -750,7 +750,7 @@ body {
 </style>
 
 
-<div class="purchase-vat-page">
+<div class="purchase-vat-page" dir="{% if CURRENT_LANGUAGE == 'ar' %}rtl{% else %}ltr{% endif %}">
 
     <div class="purchase-vat-wrapper">
 
@@ -769,18 +769,13 @@ body {
 
             <div>
 
-                <h3>
+<h3>
+    {% trans "Purchase VAT Report" %}
+</h3>
 
-                    تقرير المشتريات الضريبية
-
-                </h3>
-
-                <p>
-
-                    عرض وتحليل فواتير المشتريات والضريبة خلال فترة محددة
-
-                </p>
-
+<p>
+    {% trans "View and analyze purchase invoices and tax over a selected period" %}
+</p>
             </div>
 
         </div>
@@ -795,7 +790,8 @@ body {
 
             <div class="purchase-vat-card-header">
 
-                تقرير المشتريات الضريبية
+                {% trans "Purchase VAT Report" %}
+
 
             </div>
 
@@ -817,8 +813,7 @@ body {
 
                             <label class="form-label">
 
-                                من تاريخ
-
+{% trans "From Date" %}
                             </label>
 
                             <input
@@ -835,8 +830,7 @@ body {
 
                             <label class="form-label">
 
-                                إلى تاريخ
-
+{% trans "To Date" %}
                             </label>
 
                             <input
@@ -858,8 +852,7 @@ body {
 
                                 🔍
 
-                                عرض التقرير
-
+{% trans "View Report" %}
                             </button>
 
                         </div>
@@ -876,7 +869,7 @@ body {
 
                 <div class="purchase-vat-table-title">
 
-                    تفاصيل المشتريات والضريبة
+                    {% trans "Purchase and Tax Details" %}
 
                 </div>
 
@@ -896,17 +889,17 @@ body {
 
                             <tr>
 
-                                <th>التاريخ</th>
+                                <th>{% trans "Date" %}</th>
 
-                                <th>النوع</th>
+                                <th>{% trans "Type" %}</th>
 
-                                <th>الرقم</th>
+                                <th>{% trans "Number" %}</th>
 
-                                <th>قبل الضريبة</th>
+                                <th>{% trans "Before Tax" %}</th>
 
-                                <th>الضريبة</th>
+                                <th>{% trans "Tax" %}</th>
 
-                                <th>بعد الضريبة</th>
+                                <th>{% trans "After Tax" %}</th>
 
                             </tr>
 
@@ -930,31 +923,21 @@ body {
 
                                 <th>
 
-                                    <select
-                                        class="column-filter"
-                                        data-col="1"
-                                    >
+<select class="column-filter" data-col="1">
 
-                                        <option value="">
+    <option value="">
+        {% trans "All" %}
+    </option>
 
-                                            الكل
+    <option value="{% trans 'Purchase Invoice' %}">
+        {% trans "Purchase Invoice" %}
+    </option>
 
-                                        </option>
+    <option value="{% trans 'Purchase Return' %}">
+        {% trans "Purchase Return" %}
+    </option>
 
-                                        <option value="فاتورة مشتريات">
-
-                                            فاتورة مشتريات
-
-                                        </option>
-
-                                        <option value="مرتجع مشتريات">
-
-                                            مرتجع مشتريات
-
-                                        </option>
-
-                                    </select>
-
+</select>
                                 </th>
 
 
@@ -964,7 +947,7 @@ body {
                                         type="text"
                                         class="column-filter"
                                         data-col="2"
-                                        placeholder="بحث"
+                                        placeholder="{% trans 'Search' %}"
                                     >
 
                                 </th>
@@ -976,7 +959,7 @@ body {
                                         type="text"
                                         class="column-filter"
                                         data-col="3"
-                                        placeholder="بحث"
+                                        placeholder="{% trans 'Search' %}"
                                     >
 
                                 </th>
@@ -988,7 +971,7 @@ body {
                                         type="text"
                                         class="column-filter"
                                         data-col="4"
-                                        placeholder="بحث"
+                                        placeholder="{% trans 'Search' %}"
                                     >
 
                                 </th>
@@ -1000,7 +983,7 @@ body {
                                         type="text"
                                         class="column-filter"
                                         data-col="5"
-                                        placeholder="بحث"
+                                        placeholder="{% trans 'Search' %}"
                                     >
 
                                 </th>
@@ -1068,7 +1051,7 @@ body {
                                     class="purchase-vat-empty"
                                 >
 
-                                    لا توجد بيانات
+                                    {% trans "No data available" %}
 
                                 </td>
 
@@ -1092,7 +1075,7 @@ body {
                                     class="text-center"
                                 >
 
-                                    الإجمالي
+                                    {% trans "Total" %}
 
                                 </td>
 

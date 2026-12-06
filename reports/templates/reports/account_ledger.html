@@ -1,8 +1,8 @@
 {% extends "layout/base.html" %}
 {% load i18n %}
-
+{% load product_translation %}
 {% block title %}
-    كشف حساب
+    {% trans "Account Statement" %}
 {% endblock %}
 
 {% block content %}
@@ -915,13 +915,13 @@ body {
 
                 <h3>
 
-                    كشف حساب
+                    {% trans "Account Statement" %}
 
                 </h3>
 
                 <p>
 
-                    عرض الحركات والرصيد التفصيلي للحساب
+                    {% trans "View account transactions and detailed balance" %}
 
                 </p>
 
@@ -939,7 +939,7 @@ body {
 
             <div class="statement-card-header">
 
-                كشف الحساب
+                {% trans "Account Ledger" %}
 
             </div>
 
@@ -965,7 +965,7 @@ body {
 
                             <label class="statement-label">
 
-                                الحساب
+                                {% trans "Account" %}
 
                             </label>
 
@@ -977,7 +977,7 @@ body {
 
                                 <option value="">
 
-                                    — اختر الحساب —
+                                    {% trans "— Select Account —" %}
 
                                 </option>
 
@@ -990,7 +990,7 @@ body {
                                         {% endif %}
                                     >
 
-                                        {{ acc.code }} - {{ acc.name }}
+                                        {{ acc.code }} - {{ acc.name|category_display_name }}
 
                                     </option>
 
@@ -1007,7 +1007,7 @@ body {
 
                             <label class="statement-label">
 
-                                من تاريخ
+                                {% trans "From Date" %}
 
                             </label>
 
@@ -1027,7 +1027,7 @@ body {
 
                             <label class="statement-label">
 
-                                إلى تاريخ
+                                {% trans "To Date" %}
 
                             </label>
 
@@ -1052,7 +1052,7 @@ body {
 
                                 🔍
 
-                                بحث
+                                {% trans "Search" %}
 
                             </button>
 
@@ -1073,13 +1073,13 @@ body {
 
                 <div class="selected-account">
 
-                    الحساب:
+                    {% trans "Account" %}:
 
                     <strong>
 
                         {{ selected_account.code }}
                         -
-                        {{ selected_account.name }}
+                        {{ selected_account.name|category_display_name }}
 
                     </strong>
 
@@ -1101,37 +1101,37 @@ body {
 
                                 <th>
 
-                                    التاريخ
+                                    {% trans "Date" %}
 
                                 </th>
 
                                 <th>
 
-                                    رقم القيد
+                                    {% trans "Entry Number" %}
 
                                 </th>
 
                                 <th>
 
-                                    البيان
+                                    {% trans "Description" %}
 
                                 </th>
 
                                 <th>
 
-                                    مدين
+                                    {% trans "Debit" %}
 
                                 </th>
 
                                 <th>
 
-                                    دائن
+                                    {% trans "Credit" %}
 
                                 </th>
 
                                 <th>
 
-                                    الرصيد
+                                    {% trans "Balance" %}
 
                                 </th>
 
@@ -1163,7 +1163,7 @@ body {
 
                                 <td>
 
-                                    رصيد افتتاحي
+                                    {% trans "Opening Balance" %}
 
                                 </td>
 
@@ -1192,16 +1192,15 @@ body {
 
                                     {{ opening_balance|floatformat:2 }}
 
-                                    {% if opening_balance >= 0 %}
+{% if opening_balance >= 0 %}
 
-                                        مدين
+    {% trans "Debit" %}
 
-                                    {% else %}
+{% else %}
 
-                                        دائن
+    {% trans "Credit" %}
 
-                                    {% endif %}
-
+{% endif %}
                                 </td>
 
                             </tr>
@@ -1229,7 +1228,7 @@ body {
 
                                 <td>
 
-                                    {{ r.description }}
+                                    {{ r.description|category_display_name }}
 
                                 </td>
 
@@ -1258,16 +1257,15 @@ body {
 
                                     {{ r.balance|floatformat:2 }}
 
-                                    {% if r.balance >= 0 %}
+{% if r.balance >= 0 %}
 
-                                        مدين
+    {% trans "Debit" %}
 
-                                    {% else %}
+{% else %}
 
-                                        دائن
+    {% trans "Credit" %}
 
-                                    {% endif %}
-
+{% endif %}
                                 </td>
 
                             </tr>
@@ -1278,7 +1276,7 @@ body {
 
                                 <td colspan="6">
 
-                                    لا توجد حركات
+                                    {% trans "No Transactions" %}
 
                                 </td>
 
@@ -1301,7 +1299,7 @@ body {
 
                                 <td colspan="3">
 
-                                    إجمالي الفترة
+                                    {% trans "Period Total" %}
 
                                 </td>
 
@@ -1328,7 +1326,7 @@ body {
 
                                 <td colspan="3">
 
-                                    الرصيد الختامي
+                                    {% trans "Closing Balance" %}
 
                                 </td>
 
@@ -1346,16 +1344,15 @@ body {
 
                                     {{ closing_balance|floatformat:2 }}
 
-                                    {% if closing_balance >= 0 %}
+{% if closing_balance >= 0 %}
 
-                                        مدين
+    {% trans "Debit" %}
 
-                                    {% else %}
+{% else %}
 
-                                        دائن
+    {% trans "Credit" %}
 
-                                    {% endif %}
-
+{% endif %}
                                 </td>
 
                             </tr>
@@ -1393,9 +1390,9 @@ $(document).ready(function () {
 
         width: '100%',
 
-        dir: 'rtl',
+        dir: document.documentElement.dir || 'rtl',
 
-        placeholder: '— اختر الحساب —',
+        placeholder: '{% trans "— Select Account —" %}',
 
         allowClear: true
 

@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from decimal import Decimal
-
+from products.templatetags.product_translation import translate_product_text
 from sales.models import SalesInvoice, ReturnInvoice
 from pos.models import Invoice as PosInvoice
 
@@ -18,7 +18,7 @@ def _get_request_company(request):
 
 
 def sales_vat_report(request):
-
+    is_english = (getattr(request, "LANGUAGE_CODE", "ar") or "ar").startswith("en")
     company = _get_request_company(request)
 
     date_from = request.GET.get("date_from")
@@ -112,7 +112,13 @@ def sales_vat_report(request):
 
         if allocation and allocation.receipt_voucher:
             if allocation.receipt_voucher.cash_account:
-                payment_method = allocation.receipt_voucher.cash_account.name
+                cash_account = allocation.receipt_voucher.cash_account
+
+                payment_method = (
+                    (cash_account.name_en or translate_product_text(cash_account.name))
+                    if is_english
+                    else cash_account.name
+                                )
 
         rows.append({
 
@@ -144,8 +150,16 @@ def sales_vat_report(request):
         ).first()
 
         if payment and payment.method:
-            payment_method = payment.method.name
-
+            if is_english:
+                if payment.method.account:
+                    payment_method = (
+                        payment.method.account.name_en
+                        or translate_product_text(payment.method.account.name)
+                    )
+                else:
+                    payment_method = translate_product_text(payment.method.name)
+            else:
+                payment_method = payment.method.name
         subtotal = Decimal("0.00")
         tax = Decimal("0.00")
 
@@ -170,7 +184,7 @@ def sales_vat_report(request):
             "date": inv.created_at.date(),
             "type": "فاتورة نقاط بيع",
             "number": inv.invoice_no,
-                        "user": (
+            "user": (
                 inv.created_by.username
                 if inv.created_by
                 else ""

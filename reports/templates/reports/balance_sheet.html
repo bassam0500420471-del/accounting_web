@@ -1,12 +1,12 @@
 {% extends "layout/base.html" %}
-{% load static %}
+{% load i18n static product_translation %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
 
 {% block title %}
-    الميزانية العمومية
+    {% trans "Balance Sheet" %}
 {% endblock %}
 
 {% block content %}
-
 <!-- ================= Select2 ================= -->
 
 <link
@@ -993,13 +993,13 @@ body {
 
                 <h3>
 
-                    الميزانية العمومية
+                    {% trans "Balance Sheet" %}
 
                 </h3>
 
                 <p>
 
-                    عرض الأصول والخصوم وحقوق الملكية حسب التاريخ ومركز التكلفة
+                    {% trans "View assets, liabilities, and equity by date and cost center" %}
 
                 </p>
 
@@ -1017,7 +1017,7 @@ body {
 
             <div class="balance-filter-header">
 
-                🔎 خيارات عرض الميزانية
+                🔎 {% trans "Balance Sheet Display Options" %}
 
             </div>
 
@@ -1037,7 +1037,7 @@ body {
 
                         <label class="balance-label">
 
-                            حتى تاريخ
+                            {% trans "As of Date" %}
 
                         </label>
 
@@ -1057,7 +1057,7 @@ body {
 
                         <label class="balance-label">
 
-                            مركز التكلفة
+                            {% trans "Cost Center" %}
 
                         </label>
 
@@ -1078,7 +1078,7 @@ body {
                                     {% endif %}
                                 >
 
-                                    {{ cc.name }}
+                                    {{ cc.name|category_display_name }}
 
                                 </option>
 
@@ -1100,7 +1100,7 @@ body {
 
                             👁
 
-                            عرض الميزانية
+                            {% trans "Show Balance Sheet" %}
 
                         </button>
 
@@ -1126,7 +1126,7 @@ body {
 
                 <span>
 
-                    🏦 الأصول
+                    🏦 {% trans "Assets" %}
 
                 </span>
 
@@ -1145,13 +1145,15 @@ body {
 
                             <th>
 
-                                الحساب
+                                {% trans "Account" %}
+
 
                             </th>
 
                             <th class="col-balance">
 
-                                الرصيد
+                                    {% trans "Balance" %}
+
 
                             </th>
 
@@ -1171,7 +1173,7 @@ body {
 
                                 {{ a.account.code }}
                                 -
-                                {{ a.account.name }}
+                                {{ a.account|product_display_name }}
 
                             </td>
 
@@ -1207,7 +1209,7 @@ body {
 
                                     {{ c.account.code }}
                                     -
-                                    {{ c.account.name }}
+                                    {{ c.account|product_display_name }}
 
                                 </td>
 
@@ -1232,7 +1234,7 @@ body {
 
                                         {{ g.account.code }}
                                         -
-                                        {{ g.account.name }}
+                                        {{ g.account|product_display_name }}
 
                                     </td>
 
@@ -1258,7 +1260,7 @@ body {
                                 class="balance-empty"
                             >
 
-                                لا توجد بيانات للأصول
+                                {% trans "No asset data available" %}
 
                             </td>
 
@@ -1276,7 +1278,7 @@ body {
 
                             <td>
 
-                                إجمالي الأصول
+                                {% trans "Total Assets" %}
 
                             </td>
 
@@ -1310,7 +1312,7 @@ body {
 
                 <span>
 
-                    📋 الخصوم
+                    📋 {% trans "Liabilities" %}
 
                 </span>
 
@@ -1323,26 +1325,12 @@ body {
                 <table class="balance-table">
 
 
-                    <thead>
-
-                        <tr>
-
-                            <th>
-
-                                الحساب
-
-                            </th>
-
-                            <th class="col-balance">
-
-                                الرصيد
-
-                            </th>
-
-                        </tr>
-
-                    </thead>
-
+<thead>
+    <tr>
+        <th>{% trans "Account" %}</th>
+        <th class="col-balance">{% trans "Balance" %}</th>
+    </tr>
+</thead>
 
                     <tbody>
 
@@ -1355,7 +1343,7 @@ body {
 
                                 {{ l.account.code }}
                                 -
-                                {{ l.account.name }}
+                                {{ l.account|product_display_name }}
 
                             </td>
 
@@ -1391,7 +1379,7 @@ body {
 
                                     {{ c.account.code }}
                                     -
-                                    {{ c.account.name }}
+                                    {{ c.account|product_display_name }}
 
                                 </td>
 
@@ -1416,7 +1404,7 @@ body {
 
                                         {{ g.account.code }}
                                         -
-                                        {{ g.account.name }}
+                                        {{ g.account|product_display_name }}
 
                                     </td>
 
@@ -1442,7 +1430,7 @@ body {
                                 class="balance-empty"
                             >
 
-                                لا توجد بيانات للخصوم
+                                {% trans "No liability data available" %}
 
                             </td>
 
@@ -1460,7 +1448,7 @@ body {
 
                             <td>
 
-                                إجمالي الخصوم
+                                {% trans "Total Liabilities" %}
 
                             </td>
 
@@ -1494,7 +1482,7 @@ body {
 
                 <span>
 
-                    🏛️ حقوق الملكية
+                    🏛️ {% trans "Equity" %}
 
                 </span>
 
@@ -1513,13 +1501,13 @@ body {
 
                             <th>
 
-                                الحساب
+                                {% trans "Account" %}
 
                             </th>
 
                             <th class="col-balance">
 
-                                الرصيد
+                                {% trans "Balance" %}
 
                             </th>
 
@@ -1539,7 +1527,7 @@ body {
 
                                 {{ e.account.code }}
                                 -
-                                {{ e.account.name }}
+                                {{ e.account|product_display_name }}
 
                             </td>
 
@@ -1575,7 +1563,7 @@ body {
 
                                     {{ c.account.code }}
                                     -
-                                    {{ c.account.name }}
+                                    {{ c.account|product_display_name }}
 
                                 </td>
 
@@ -1600,7 +1588,7 @@ body {
 
                                         {{ g.account.code }}
                                         -
-                                        {{ g.account.name }}
+                                        {{ g.account|product_display_name }}
 
                                     </td>
 
@@ -1626,7 +1614,7 @@ body {
                                 class="balance-empty"
                             >
 
-                                لا توجد بيانات لحقوق الملكية
+                                {% trans "No equity data available" %}
 
                             </td>
 
@@ -1644,7 +1632,7 @@ body {
 
                             <td>
 
-                                إجمالي حقوق الملكية
+                                {% trans "Total Equity" %}
 
                             </td>
 
@@ -1672,67 +1660,44 @@ body {
 </div>
 
 
+
 <!-- =========================================================
      JavaScript
 ========================================================= -->
 
-<script>
+{% trans "Select a Cost Center" as select_cost_center_label %}
 
+<script>
 $(document).ready(function () {
 
-
-    /* =====================================================
-       Select2
-    ===================================================== */
-
+    // Select2
     $('#costCenterSelect').select2({
 
-        dir: "rtl",
-
+        dir: "{{ LANGUAGE_BIDI|yesno:'rtl,ltr' }}",
         width: '100%',
-
-        placeholder: "اختر مركز التكلفة",
-
+        placeholder: "{{ select_cost_center_label|escapejs }}",
         allowClear: true
 
     });
 
-
-    /* =====================================================
-       فتح وإغلاق الحسابات الفرعية
-    ===================================================== */
-
+    // فتح وإغلاق الحسابات الفرعية
     $('.toggle-btn').on('click', function () {
 
-
         const cls = $(this).data('id');
-
         const rows = $('.' + cls);
-
         const isOpen = $(this).text().trim() === '▼';
 
-
         if (isOpen) {
-
             rows.hide();
-
             $(this).text('▶');
-
         } else {
-
             rows.show();
-
             $(this).text('▼');
-
         }
-
 
     });
 
-
 });
-
 </script>
-
 
 {% endblock %}

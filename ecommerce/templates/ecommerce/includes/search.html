@@ -1,12 +1,18 @@
+
 {% load i18n %}
-<form class="search-box" onsubmit="return false;">
+
+<form class="search-box"
+      method="GET"
+      action="{% url 'ecommerce:products' store_slug=store.slug %}">
 
     <input
         type="search"
         id="storeSearch"
-        placeholder="{% trans 'Search products...' %}">
+        name="q"
+        placeholder="{% trans 'Search products...' %}"
+        value="{{ request.GET.q|default:'' }}">
 
-    <button type="button">
+    <button type="submit">
         <i class="bi bi-search"></i>
     </button>
 

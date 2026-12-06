@@ -50,7 +50,11 @@ class StoreProduct(models.Model):
         blank=True,
         verbose_name="سعر العرض",
     )
-
+    offer_end_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name="تاريخ ووقت انتهاء العرض",
+    )
     discount_percentage = models.DecimalField(
         max_digits=5,
         decimal_places=2,

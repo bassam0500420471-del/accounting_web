@@ -1608,8 +1608,7 @@ form textarea {
 
     justify-content: center;
 
-    font-size: 18px;
-
+font-size: 22px;
     font-weight: 800;
 
     cursor: pointer;
@@ -1646,10 +1645,17 @@ form textarea {
    إخفاء واجهة Django القديمة لحقول الملفات
    ========================================================= */
 
+/* إخفاء روابط Django القديمة مع إظهار أزرار العرض والتنزيل */
 .document-upload a {
     display: none !important;
 }
 
+.document-upload-box a.document-action-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none !important;
+}
 .document-upload label {
     display: none !important;
 }
@@ -1915,7 +1921,13 @@ form input[type="checkbox"] {
     }
 
 }
-
+.document-action-btn svg {
+    width: 23px !important;
+    height: 23px !important;
+    min-width: 23px !important;
+    min-height: 23px !important;
+    stroke-width: 2.5;
+}
 </style>
 
 <div class="container mt-3">
@@ -2236,7 +2248,43 @@ form input[type="checkbox"] {
                             {% trans "لم يتم اختيار ملف" %}
                         {% endif %}
                     </span>
+                    {% if field.value %}
 
+                        <!-- زر عرض الملف -->
+                        <a
+                            href="{{ field.value.url }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="document-clear-btn document-action-btn"
+                            title="عرض الملف"
+                            aria-label="عرض الملف"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </a>
+
+                        <!-- زر تنزيل الملف -->
+                        <a
+                            href="{{ field.value.url }}"
+                            download
+                            class="document-clear-btn document-action-btn"
+                            title="تنزيل الملف"
+                            aria-label="تنزيل الملف"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg"
+     width="17" height="17"
+     viewBox="0 0 24 24"
+     fill="none"
+     stroke="currentColor"
+     stroke-width="2"
+     stroke-linecap="round"
+     stroke-linejoin="round">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+    <path d="M7 10l5 5 5-5"/>
+    <path d="M12 15V3"/>
+</svg>
+                        </a>
+
+                    {% endif %}
                     <button
                         type="button"
                         class="document-clear-btn"

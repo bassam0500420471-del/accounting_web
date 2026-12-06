@@ -1,124 +1,121 @@
-{% extends "layout/base.html" %}
 
-{% block title %}لوحة التقارير{% endblock %}
+{% extends "layout/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Reports Dashboard" %}{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
 
     <h2 class="fw-bold text-center mb-4">
-        📊 لوحة التقارير
+        📊 {% trans "Reports Dashboard" %}
     </h2>
 
-    <!-- ================= فلترة التاريخ ================= -->
-
-
-
-    <!-- ================= كروت جميع التقارير ================= -->
     <div class="row g-4 justify-content-center mt-4">
 
-        <!-- 1. قائمة الدخل -->
+        <!-- 1. Income Statement -->
         <div class="col-md-3">
             <a href="/reports/income-statement/" class="text-decoration-none">
                 <div class="card shadow-lg border-success h-100 text-center p-3">
                     <div class="card-body">
                         <div class="display-4 mb-2">📈</div>
-                        <h6 class="card-title fw-bold">قائمة الدخل</h6>
+                        <h6 class="card-title fw-bold">{% trans "Income Statement" %}</h6>
                     </div>
                 </div>
             </a>
         </div>
 
-        <!-- 2. قائمة المركز المالي -->
+        <!-- 2. Balance Sheet -->
         <div class="col-md-3">
             <a href="/reports/balance-sheet/" class="text-decoration-none">
                 <div class="card shadow-lg border-warning h-100 text-center p-3">
                     <div class="card-body">
                         <div class="display-4 mb-2">💰</div>
-                        <h6 class="card-title fw-bold">قائمة المركز المالي</h6>
+                        <h6 class="card-title fw-bold">{% trans "Balance Sheet" %}</h6>
                     </div>
                 </div>
             </a>
         </div>
 
-        <!-- 3. ميزان المراجعة -->
+        <!-- 3. Trial Balance -->
         <div class="col-md-3">
             <a href="/reports/trial-balance/" class="text-decoration-none">
                 <div class="card shadow-lg border-primary h-100 text-center p-3">
                     <div class="card-body">
                         <div class="display-4 mb-2">📋</div>
-                        <h6 class="card-title fw-bold">ميزان المراجعة</h6>
+                        <h6 class="card-title fw-bold">{% trans "Trial Balance" %}</h6>
                     </div>
                 </div>
             </a>
         </div>
 
-        <!-- 4. دفتر الحسابات -->
+        <!-- 4. Account Ledger -->
         <div class="col-md-3">
             <a href="/reports/account-ledger/" class="text-decoration-none">
                 <div class="card shadow-lg border-info h-100 text-center p-3">
                     <div class="card-body">
                         <div class="display-4 mb-2">🗂️</div>
-                        <h6 class="card-title fw-bold">دفتر الحسابات</h6>
+                        <h6 class="card-title fw-bold">{% trans "Account Ledger" %}</h6>
                     </div>
                 </div>
             </a>
         </div>
 
-        <!-- 5. التدفقات النقدية -->
+        <!-- 5. Cash Flow -->
         <div class="col-md-3">
             <a href="/reports/cash-flow/" class="text-decoration-none">
                 <div class="card shadow-lg border-secondary h-100 text-center p-3">
                     <div class="card-body">
                         <div class="display-4 mb-2">💵</div>
-                        <h6 class="card-title fw-bold">التدفقات النقدية</h6>
+                        <h6 class="card-title fw-bold">{% trans "Cash Flow" %}</h6>
                     </div>
                 </div>
             </a>
         </div>
 
-        <!-- 6. تقرير ضريبة القيمة المضافة -->
+        <!-- 6. VAT Report -->
         <div class="col-md-3">
             <a href="/reports/vat-report/" class="text-decoration-none">
                 <div class="card shadow-lg border-danger h-100 text-center p-3">
                     <div class="card-body">
                         <div class="display-4 mb-2">🧾</div>
-                        <h6 class="card-title fw-bold">تقرير ضريبة القيمة المضافة</h6>
+                        <h6 class="card-title fw-bold">{% trans "VAT Report" %}</h6>
                     </div>
                 </div>
             </a>
         </div>
 
-        <!-- 7. تقرير نسبة ضريبة القيمة المضافة -->
+        <!-- 7. VAT Rate Report -->
         <div class="col-md-3">
             <a href="/reports/vat-rate-report/" class="text-decoration-none">
                 <div class="card shadow-lg border-dark h-100 text-center p-3">
                     <div class="card-body">
                         <div class="display-4 mb-2">📊</div>
-                        <h6 class="card-title fw-bold">نسبة ضريبة القيمة المضافة</h6>
+                        <h6 class="card-title fw-bold">{% trans "VAT Rate Report" %}</h6>
                     </div>
                 </div>
             </a>
         </div>
 
-        <!-- 8. تقرير ضريبة المبيعات على المبيعات -->
+        <!-- 8. Sales VAT Report -->
         <div class="col-md-3">
             <a href="/reports/sales-vat-report/" class="text-decoration-none">
                 <div class="card shadow-lg border-success h-100 text-center p-3">
                     <div class="card-body">
                         <div class="display-4 mb-2">💹</div>
-                        <h6 class="card-title fw-bold">تقرير المبيعات الضريبية</h6>
+                        <h6 class="card-title fw-bold">{% trans "Sales VAT Report" %}</h6>
                     </div>
                 </div>
             </a>
         </div>
 
-        <!-- 9. تقرير ضريبة المبيعات على المشتريات -->
+        <!-- 9. Purchase VAT Report -->
         <div class="col-md-3">
             <a href="/reports/purchase-vat-report/" class="text-decoration-none">
                 <div class="card shadow-lg border-warning h-100 text-center p-3">
                     <div class="card-body">
                         <div class="display-4 mb-2">📦</div>
-                        <h6 class="card-title fw-bold">تقرير المشتريات الضريبية</h6>
+                        <h6 class="card-title fw-bold">{% trans "Purchase VAT Report" %}</h6>
                     </div>
                 </div>
             </a>
@@ -126,10 +123,12 @@
 
     </div>
 
-    <!-- ================= الرسم البياني ================= -->
+    <!-- Revenue and Expenses Chart -->
     <div class="card shadow-sm mt-4">
         <div class="card-body">
-            <h5 class="fw-bold mb-3 text-center">📈 حركة الإيرادات والمصروفات (يوميًا)</h5>
+            <h5 class="fw-bold mb-3 text-center">
+                📈 {% trans "Revenue and Expenses Movement (Daily)" %}
+            </h5>
             <div style="height: 320px;">
                 <canvas id="revExpChart"></canvas>
             </div>
@@ -138,12 +137,15 @@
 
 </div>
 
-<!-- تمرير بيانات الرسم -->
 {{ chart_labels|json_script:"chart-labels" }}
 {{ chart_revenues|json_script:"chart-revenues" }}
 {{ chart_expenses|json_script:"chart-expenses" }}
 
+{% trans "Revenue" as revenue_label %}
+{% trans "Expenses" as expenses_label %}
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
 <script>
 (function () {
     const labels = JSON.parse(document.getElementById("chart-labels").textContent);
@@ -158,8 +160,16 @@
         data: {
             labels: labels,
             datasets: [
-                { label: "الإيرادات", data: revenues, tension: 0.25 },
-                { label: "المصروفات", data: expenses, tension: 0.25 }
+                {
+                    label: "{{ revenue_label|escapejs }}",
+                    data: revenues,
+                    tension: 0.25
+                },
+                {
+                    label: "{{ expenses_label|escapejs }}",
+                    data: expenses,
+                    tension: 0.25
+                }
             ]
         },
         options: {

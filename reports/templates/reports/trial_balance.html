@@ -1,15 +1,15 @@
 {% extends "layout/base.html" %}
-{% load static %}
+{% load static i18n product_translation %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
 
-{% block title %}ميزان المراجعة{% endblock %}
-
+{% block title %}{% trans "Trial Balance" %}{% endblock %}
 {% block content %}
 
 <style>
 .trial-balance-page {
     min-height: calc(100vh - 40px);
     padding: 25px;
-    direction: rtl;
+    direction: {% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %};
     background: linear-gradient(135deg, #f8f8f8, #e9e9e9 45%, #cecece);
 }
 
@@ -396,8 +396,8 @@
         <div class="trial-balance-header">
             <div class="trial-balance-header-icon">⚖️</div>
             <div>
-                <h3>ميزان المراجعة</h3>
-                <p>الأصول والخصوم وحقوق الملكية والإيرادات والمصروفات</p>
+<h3>{% trans "Trial Balance" %}</h3>
+<p>{% trans "Assets, liabilities, equity, revenue and expenses" %}</p>
             </div>
         </div>
 
@@ -405,7 +405,7 @@
             <form method="get" class="row g-3 align-items-end">
 
                 <div class="col-md-3">
-                    <label class="form-label">من تاريخ</label>
+                    <label class="form-label">{% trans "From Date" %}</label>
                     <input
                         type="date"
                         name="date_from"
@@ -415,7 +415,7 @@
                 </div>
 
                 <div class="col-md-3">
-                    <label class="form-label">إلى تاريخ</label>
+                    <label class="form-label">{% trans "To Date" %}</label>
                     <input
                         type="date"
                         name="date_to"
@@ -425,15 +425,15 @@
                 </div>
 
                 <div class="col-md-3">
-                    <label class="form-label">مركز التكلفة</label>
+                    <label class="form-label">{% trans "Cost Center" %}</label>
                     <select name="cost_center" class="form-select">
-                        <option value="">كل المراكز</option>
+                        <option value="">{% trans "All Cost Centers" %}</option>
                         {% for cc in cost_centers %}
                             <option
                                 value="{{ cc.id }}"
                                 {% if cc.id|stringformat:"s" == selected_cost_center|stringformat:"s" %}selected{% endif %}
                             >
-                                {{ cc.name }}
+                                {{ cc.name|category_display_name }}
                             </option>
                         {% endfor %}
                     </select>
@@ -441,7 +441,7 @@
 
                 <div class="col-md-3">
                     <button type="submit" class="btn trial-balance-view-btn w-100">
-                        🔍 عرض الميزان
+                        🔍 {% trans "Show Trial Balance" %}
                     </button>
                 </div>
 
@@ -454,26 +454,26 @@
                 href="?date_from={{ date_from|date:'Y-m-d' }}&date_to={{ date_to|date:'Y-m-d' }}&cost_center={{ selected_cost_center|urlencode }}&view_mode=summary"
                 class="btn {% if view_mode == 'summary' %}active{% endif %}"
             >
-                📋 عرض مختصر
+                📋 {% trans "Summary View" %}
             </a>
 
             <a
                 href="?date_from={{ date_from|date:'Y-m-d' }}&date_to={{ date_to|date:'Y-m-d' }}&cost_center={{ selected_cost_center|urlencode }}&view_mode=detailed"
                 class="btn {% if view_mode == 'detailed' %}active{% endif %}"
             >
-                📊 عرض تفصيلي
+                📊 {% trans "Detailed View" %}
             </a>
         </div>
 
         <div class="trial-balance-status">
-            {% if is_balanced %}
-                إجمالي الأرصدة الختامية متوازن حسابيًا.
-            {% else %}
-                يوجد فرق في الأرصدة أو الحركات؛ يرجى مراجعة القيود.
-            {% endif %}
-            <small>
-                يعتمد التوازن على القيم التي جهزها التقرير، ويجب التأكد من احتساب الحسابات المرحلة دون تكرار الحسابات الرئيسية والفرعية.
-            </small>
+{% if is_balanced %}
+    {% trans "The closing balances are mathematically balanced." %}
+{% else %}
+    {% trans "There is a difference in balances or transactions; please review the journal entries." %}
+{% endif %}
+<small>
+    {% trans "The balance is based on the values prepared by the report. Ensure that posted accounts are included without duplicating parent and child accounts." %}
+</small>
         </div>
 
         {% for section in sections %}
@@ -485,7 +485,7 @@
                             {{ section.title }}
                         </h4>
                         <div class="trial-balance-section-subtitle">
-                            حسابات هذا القسم وأرصدتها
+                            {% trans "Accounts and balances in this section" %}
                         </div>
                     </div>
 
@@ -495,31 +495,30 @@
                         data-section-toggle
                         aria-expanded="true"
                     >
-                        طي القسم −
+                        {% trans "Collapse Section" %} −
                     </button>
                 </div>
 
                 <div class="trial-balance-section-body">
                     <div class="trial-balance-table-wrapper">
                         <table class="trial-balance-table">
-                            <thead>
-                                <tr>
-                                    <th rowspan="2">كود الحساب</th>
-                                    <th rowspan="2">اسم الحساب</th>
-                                    <th colspan="2">رصيد أول الفترة</th>
-                                    <th colspan="2">حركة الفترة</th>
-                                    <th colspan="2">الرصيد حتى تاريخ النهاية</th>
-                                </tr>
-                                <tr>
-                                    <th>مدين</th>
-                                    <th>دائن</th>
-                                    <th>مدين</th>
-                                    <th>دائن</th>
-                                    <th>مدين</th>
-                                    <th>دائن</th>
-                                </tr>
-                            </thead>
-
+<thead>
+    <tr>
+        <th rowspan="2">{% trans "Account Code" %}</th>
+        <th rowspan="2">{% trans "Account Name" %}</th>
+        <th colspan="2">{% trans "Opening Balance" %}</th>
+        <th colspan="2">{% trans "Period Movement" %}</th>
+        <th colspan="2">{% trans "Closing Balance" %}</th>
+    </tr>
+    <tr>
+        <th>{% trans "Debit" %}</th>
+        <th>{% trans "Credit" %}</th>
+        <th>{% trans "Debit" %}</th>
+        <th>{% trans "Credit" %}</th>
+        <th>{% trans "Debit" %}</th>
+        <th>{% trans "Credit" %}</th>
+    </tr>
+</thead>
                             <tbody>
                                 {% for row in section.rows %}
                                     <tr
@@ -541,7 +540,7 @@
                                                         data-tree-toggle
                                                         data-account-id="{{ row.account.id }}"
                                                         aria-expanded="true"
-                                                        title="فتح أو طي الحسابات الفرعية"
+                                                        title="{% trans 'Expand or collapse subaccounts' %}"
                                                     >−</button>
                                                 {% else %}
                                                     <button
@@ -551,7 +550,7 @@
                                                         aria-hidden="true"
                                                     >·</button>
                                                 {% endif %}
-                                                {{ row.account.name }}
+                                                {{ row.account|product_display_name }}
                                             </span>
                                         </td>
 
@@ -565,7 +564,7 @@
                                 {% empty %}
                                     <tr>
                                         <td colspan="8" class="trial-balance-empty">
-                                            لا توجد حسابات أو حركات في هذا القسم خلال الفترة المحددة.
+                                            {% trans "No accounts or transactions in this section for the selected period." %}
                                         </td>
                                     </tr>
                                 {% endfor %}
@@ -573,7 +572,11 @@
 
                             <tfoot>
                                 <tr class="total-row">
-                                    <td colspan="2">إجمالي {{ section.title }}</td>
+                                    <td colspan="2">
+    {% with section_name=section.title|category_display_name %}
+        {% blocktrans %}Total {{ section_name }}{% endblocktrans %}
+    {% endwith %}
+</td>
                                     <td class="amount">{{ section.total_open_debit|floatformat:2 }}</td>
                                     <td class="amount">{{ section.total_open_credit|floatformat:2 }}</td>
                                     <td class="amount">{{ section.total_mov_debit|floatformat:2 }}</td>
@@ -588,52 +591,54 @@
             </section>
         {% empty %}
             <div class="trial-balance-card" style="padding:25px;text-align:center;color:#666;">
-                لم تصل بيانات الأقسام إلى القالب بعد. يجب تجهيز المتغير sections في ملف trial_balance.py.
+                {% trans "Section data has not been provided to the template. The sections variable must be prepared in trial_balance.py." %}
             </div>
         {% endfor %}
 
         <div class="trial-balance-grand-total">
-            <h4>ملخص ميزان المراجعة</h4>
+            <h4>{% trans "Trial Balance Summary" %}</h4>
 
-            <div class="trial-balance-summary-grid">
-                <div class="trial-balance-summary-item">
-                    <span>إجمالي الأرصدة الافتتاحية المدينة</span>
-                    <strong>{{ total_open_debit|floatformat:2 }}</strong>
-                </div>
+<div class="trial-balance-summary-grid">
+    <div class="trial-balance-summary-item">
+        <span>{% trans "Total Opening Debit Balances" %}</span>
+        <strong>{{ total_open_debit|floatformat:2 }}</strong>
+    </div>
 
-                <div class="trial-balance-summary-item">
-                    <span>إجمالي الأرصدة الافتتاحية الدائنة</span>
-                    <strong>{{ total_open_credit|floatformat:2 }}</strong>
-                </div>
+    <div class="trial-balance-summary-item">
+        <span>{% trans "Total Opening Credit Balances" %}</span>
+        <strong>{{ total_open_credit|floatformat:2 }}</strong>
+    </div>
 
-                <div class="trial-balance-summary-item">
-                    <span>إجمالي حركة الفترة المدينة</span>
-                    <strong>{{ total_mov_debit|floatformat:2 }}</strong>
-                </div>
+    <div class="trial-balance-summary-item">
+        <span>{% trans "Total Period Debit Movement" %}</span>
+        <strong>{{ total_mov_debit|floatformat:2 }}</strong>
+    </div>
 
-                <div class="trial-balance-summary-item">
-                    <span>إجمالي حركة الفترة الدائنة</span>
-                    <strong>{{ total_mov_credit|floatformat:2 }}</strong>
-                </div>
+    <div class="trial-balance-summary-item">
+        <span>{% trans "Total Period Credit Movement" %}</span>
+        <strong>{{ total_mov_credit|floatformat:2 }}</strong>
+    </div>
 
-                <div class="trial-balance-summary-item">
-                    <span>إجمالي الأرصدة الختامية المدينة</span>
-                    <strong>{{ total_net_debit|floatformat:2 }}</strong>
-                </div>
+    <div class="trial-balance-summary-item">
+        <span>{% trans "Total Closing Debit Balances" %}</span>
+        <strong>{{ total_net_debit|floatformat:2 }}</strong>
+    </div>
 
-                <div class="trial-balance-summary-item">
-                    <span>إجمالي الأرصدة الختامية الدائنة</span>
-                    <strong>{{ total_net_credit|floatformat:2 }}</strong>
-                </div>
-            </div>
+    <div class="trial-balance-summary-item">
+        <span>{% trans "Total Closing Credit Balances" %}</span>
+        <strong>{{ total_net_credit|floatformat:2 }}</strong>
+    </div>
+</div>
         </div>
 
     </div>
 </div>
 
+{% trans "Expand Section" as expand_section_label %}
+{% trans "Collapse Section" as collapse_section_label %}
+
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-
     // طي وفتح القسم بالكامل
     document.querySelectorAll("[data-section-toggle]").forEach(function (button) {
         button.addEventListener("click", function () {
@@ -643,7 +648,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
             body.hidden = expanded;
             button.setAttribute("aria-expanded", String(!expanded));
-            button.textContent = expanded ? "فتح القسم +" : "طي القسم −";
+            button.textContent = expanded
+    ? "{{ expand_section_label|escapejs }} +"
+    : "{{ collapse_section_label|escapejs }} −";
         });
     });
 

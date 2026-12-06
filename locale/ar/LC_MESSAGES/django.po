@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: accounting_web\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-14 18:33+0300\n"
+"POT-Creation-Date: 2026-11-19 13:20+0300\n"
 "PO-Revision-Date: 2026-04-12 00:00+0300\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
@@ -25,8 +25,7 @@ msgstr "رمز الاستجابة السريعة"
 #: .\accounting\templates\accounting\accounts\add_child.html:60
 #: .\accounting\templates\accounting\accounts\edit.html:55
 msgid "Account Name"
-msgstr "كود الحساب"
-
+msgstr "اسم الحساب"
 #: .\accounting\templates\accounting\account_view.html:71
 #: .\customers\templates\customers\customers_list.html:172
 #: .\customers\templates\customers\list.html:21
@@ -123,8 +122,6 @@ msgstr "إلغاء"
 
 #: .\accounting\templates\accounting\accounts\edit.html:22
 #: .\accounting\templates\accounting\accounts\edit.html:27
-#, fuzzy
-#| msgid "Account"
 msgid "Edit Account"
 msgstr "المحاسبة"
 
@@ -255,11 +252,9 @@ msgid "No transactions for this account"
 msgstr "لا توجد معايير لهذا التقييم"
 
 #: .\accounting\templates\accounting\accounts\view.html:22
-#, fuzzy
 #| msgid "Account"
 msgid "View Account"
-msgstr "المحاسبة"
-
+msgstr "الحساب"
 #: .\accounting\templates\accounting\accounts\view.html:38
 #, fuzzy
 #| msgid "Back to Categories"
@@ -343,16 +338,16 @@ msgid "Equity"
 msgstr "حقوق ملكية"
 
 #: .\accounting\templates\accounting\add_child_account.html:706
+#: .\reports\templates\reports\dashboard.html:144
 msgid "Revenue"
 msgstr "إيرادات"
 
 #: .\accounting\templates\accounting\add_child_account.html:717
+#: .\reports\templates\reports\dashboard.html:145
 msgid "Expenses"
 msgstr "مصروفات"
 
 #: .\accounting\templates\accounting\add_child_account.html:738
-#, fuzzy
-#| msgid "Add Sub Account"
 msgid "Save Sub Account"
 msgstr "إضافة حساب فرعي"
 
@@ -1939,7 +1934,7 @@ msgstr "عدد المنتجات"
 #: .\ecommerce\templates\ecommerce\dashboard\orders.html:351
 #: .\payments\templates\payments\payment_form.html:763
 #: .\payments\templates\payments\receipt_form.html:554
-#: .\pos\templates\pos\payment_detail.html:98
+#: .\pos\templates\pos\payment_detail.html:99
 msgid "Payment Method"
 msgstr "طريقة الدفع"
 
@@ -2608,15 +2603,19 @@ msgstr "General Settings"
 #: .\ecommerce\templates\ecommerce\home.html:23
 msgid "Exclusive Offers"
 msgstr "عروض حصرية"
+
 #: .\ecommerce\templates\ecommerce\home.html:27
 msgid "Welcome to"
 msgstr "مرحبًا بكم في"
+
 #: .\ecommerce\templates\ecommerce\home.html:39
 msgid "Shop Now"
 msgstr "تسوق الآن"
+
 #: .\ecommerce\templates\ecommerce\home.html:43
 msgid "Browse Categories"
 msgstr "تصفح التصنيفات"
+
 #: .\ecommerce\templates\ecommerce\home.html:96
 #: .\ecommerce\templates\ecommerce\home.html:150
 #: .\ecommerce\templates\ecommerce\home.html:214
@@ -2624,6 +2623,7 @@ msgstr "تصفح التصنيفات"
 #: .\ecommerce\templates\ecommerce\includes\wishlist.html:29
 msgid "View All"
 msgstr "عرض الكل"
+
 #: .\ecommerce\templates\ecommerce\home.html:116
 #, fuzzy
 #| msgid "No orders available at the moment"
@@ -2641,9 +2641,8 @@ msgstr "لا توجد بيانات"
 #: .\ecommerce\templates\ecommerce\home.html:207
 msgid "Just Arrived"
 msgstr "وصل حديثًا"
+
 #: .\ecommerce\templates\ecommerce\home.html:273
-#, python-format
-#: .\ecommerce\templates\ecommerce\home.html:274
 #, python-format
 msgid ""
 "\n"
@@ -2653,6 +2652,7 @@ msgstr ""
 "\n"
 "        عدد المنتجات: %(count)s\n"
 "    "
+
 #: .\ecommerce\templates\ecommerce\includes\footer.html:88
 msgid "Quick Links"
 msgstr "روابط سريعة"
@@ -2663,21 +2663,21 @@ msgid "Home"
 msgstr "الرئيسية"
 
 #: .\ecommerce\templates\ecommerce\includes\footer.html:114
-#: .\ecommerce\templates\ecommerce\includes\header.html:111
-#: .\ecommerce\templates\ecommerce\includes\header.html:128
+#: .\ecommerce\templates\ecommerce\includes\header.html:105
+#: .\ecommerce\templates\ecommerce\includes\header.html:122
 msgid "Cart"
 msgstr "سلة التسوق"
 
 #: .\ecommerce\templates\ecommerce\includes\footer.html:123
-#: .\ecommerce\templates\ecommerce\includes\header.html:142
-#: .\ecommerce\templates\ecommerce\includes\header.html:159
+#: .\ecommerce\templates\ecommerce\includes\header.html:136
+#: .\ecommerce\templates\ecommerce\includes\header.html:153
 #: .\ecommerce\templates\ecommerce\includes\wishlist.html:6
 msgid "Wishlist"
 msgstr "قائمة الأمنيات"
 
 #: .\ecommerce\templates\ecommerce\includes\footer.html:132
-#: .\ecommerce\templates\ecommerce\templates\ecommerce\includes\header.html:175
-#: .\ecommerce\templates\ecommerce\includes\header.html:185
+#: .\ecommerce\templates\ecommerce\includes\header.html:169
+#: .\ecommerce\templates\ecommerce\includes\header.html:179
 msgid "My Account"
 msgstr "حسابي"
 
@@ -2718,12 +2718,12 @@ msgid "Al-Raed ERP System"
 msgstr "نظام الرائد ERP"
 
 #: .\ecommerce\templates\ecommerce\includes\header.html:25
-#: .\ecommerce\templates\ecommerce\includes\topbar.html:16
+#: .\ecommerce\templates\ecommerce\includes\topbar.html:17
 msgid "No announcements"
 msgstr "لا توجد إعلانات"
 
-#: .\ecommerce\templates\ecommerce\includes\header.html:196
-#: .\ecommerce\templates\ecommerce\includes\header.html:206
+#: .\ecommerce\templates\ecommerce\includes\header.html:190
+#: .\ecommerce\templates\ecommerce\includes\header.html:200
 msgid "Customer Login"
 msgstr "تسجيل دخول العميل"
 
@@ -2809,7 +2809,7 @@ msgstr "صورة المنتج"
 msgid "Search products..."
 msgstr "ابحث عن المنتجات..."
 
-#: .\ecommerce\templates\ecommerce\includes\topbar.html:5
+#: .\ecommerce\templates\ecommerce\includes\topbar.html:6
 msgid "Store Announcements"
 msgstr "إعلانات المتجر"
 
@@ -2820,6 +2820,7 @@ msgstr "منتجات قائمة الأمنيات"
 #: .\ecommerce\templates\ecommerce\includes\wishlist.html:63
 msgid "No products in wishlist."
 msgstr "لا توجد منتجات في قائمة الأمنيات."
+
 #: .\hr\forms.py:31
 msgid "Employee number will be generated automatically"
 msgstr "سيتم إنشاء رقم الموظف تلقائياً"
@@ -4855,7 +4856,7 @@ msgstr "المبلغ المدفوع"
 msgid "Remaining"
 msgstr "المتبقي"
 
-#: .\pos\templates\pos\payment_detail.html:135
+#: .\pos\templates\pos\payment_detail.html:136
 #: .\sales\templates\sales\invoice_print.html:1579
 #: .\sales\templates\sales\invoice_view.html:1787
 msgid "Save Payment"
@@ -6258,6 +6259,43 @@ msgstr "هل أنت متأكد أنك تريد حذف هذه الحركة؟"
 msgid "No quotations available yet."
 msgstr "لا توجد عروض أسعار بعد."
 
+# ====== Dashboard ======
+#: .\reports\templates\reports\dashboard.html:5
+#: .\reports\templates\reports\dashboard.html:11
+msgid "Reports Dashboard"
+msgstr "لوحة التحكم"
+
+#: .\reports\templates\reports\dashboard.html:22
+msgid "Income Statement"
+msgstr "قائمة الدخل"
+
+#: .\reports\templates\reports\dashboard.html:34
+msgid "Balance Sheet"
+msgstr "الميزانية"
+msgid "Trial Balance"
+msgstr "ميزان المراجعة"
+
+msgid "Account Ledger"
+msgstr "كشف الحساب"
+
+msgid "Cash Flow"
+msgstr "قائمة التدفقات النقدية"
+
+msgid "VAT Report"
+msgstr "تقرير ضريبة القيمة المضافة"
+
+msgid "VAT Rate Report"
+msgstr "تقرير تفصيلي لضريبة القيمة المضافة حسب النسبة"
+
+msgid "Sales VAT Report"
+msgstr "تقرير المبيعات الضريبية"
+
+msgid "Purchase VAT Report"
+msgstr "تقرير المشتريات الضريبية"
+
+#: .\reports\templates\reports\dashboard.html:130
+msgid "Revenue and Expenses Movement (Daily)"
+msgstr "حركة الإيرادات والمصروفات (يوميًا)"
 #: .\sales\templates\sales\create_return.html:32
 msgid "Create a sales return for the selected invoice"
 msgstr ""
@@ -7257,8 +7295,6 @@ msgstr "General Settings"
 #~ msgid "Light Mode"
 #~ msgstr "الوضع الفاتح"
 
-#~ msgid "Save Settings"
-#~ msgstr "حفظ الإعدادات"
 
 #~ msgid "You can configure printing settings here."
 #~ msgstr "هنا يمكنك ضبط إعدادات الطباعة."
@@ -7295,3 +7331,305 @@ msgstr "General Settings"
 
 #~ msgid "Management"
 #~ msgstr "الإدارة"
+msgid "Income Statement by Cost Center"
+msgstr "قائمة الدخل حسب مركز التكلفة"
+msgid "Select Cost Centers"
+msgstr "اختر مراكز التكلفة"
+msgid "No Revenue Available"
+msgstr "لا توجد إيرادات"
+msgid "Total Revenue"
+msgstr "إجمالي الإيرادات"
+msgid "No Expenses Available"
+msgstr "لا توجد مصروفات"
+msgid "Total Expenses"
+msgstr "إجمالي المصروفات"
+msgid "Net Profit / Loss"
+msgstr "صافي الربح / الخسارة"
+msgid "View revenue, expenses, and net profit or loss"
+msgstr "عرض الإيرادات والمصروفات وصافي الربح أو الخسارة"
+
+
+msgid "View assets, liabilities, and equity by date and cost center"
+msgstr "عرض الأصول والخصوم وحقوق الملكية حسب التاريخ ومركز التكلفة"
+
+msgid "Balance Sheet Display Options"
+msgstr "خيارات عرض الميزانية"
+
+msgid "As of Date"
+msgstr "حتى تاريخ"
+
+
+msgid "Select a Cost Center"
+msgstr "اختر مركز التكلفة"
+
+msgid "Show Balance Sheet"
+msgstr "عرض الميزانية"
+
+
+
+
+
+msgid "Total Assets"
+msgstr "إجمالي الأصول"
+
+msgid "Total Liabilities"
+msgstr "إجمالي الخصوم"
+
+msgid "Total Equity"
+msgstr "إجمالي حقوق الملكية"
+
+msgid "No asset data available"
+msgstr "لا توجد بيانات للأصول"
+
+msgid "No liability data available"
+msgstr "لا توجد بيانات للخصوم"
+
+msgid "No equity data available"
+msgstr "لا توجد بيانات لحقوق الملكية"
+msgid "All Cost Centers"
+msgstr "جميع مراكز التكلفة"
+
+msgid "Period Movement"
+msgstr "حركة الفترة"
+
+msgid "Closing Balance"
+msgstr "الرصيد الختامي"
+
+msgid "Accounts and balances in this section"
+msgstr "الحسابات والأرصدة في هذا القسم"
+
+msgid "Collapse Section"
+msgstr "طي القسم"
+
+msgid "Expand Section"
+msgstr "فتح القسم"
+
+msgid "Trial Balance Summary"
+msgstr "ملخص ميزان المراجعة"
+
+msgid "Total Opening Debit Balances"
+msgstr "إجمالي الأرصدة الافتتاحية المدينة"
+
+msgid "Total Opening Credit Balances"
+msgstr "إجمالي الأرصدة الافتتاحية الدائنة"
+
+msgid "Total Period Debit Movement"
+msgstr "إجمالي حركة الفترة المدينة"
+
+msgid "Total Period Credit Movement"
+msgstr "إجمالي حركة الفترة الدائنة"
+
+msgid "Total Closing Debit Balances"
+msgstr "إجمالي الأرصدة الختامية المدينة"
+
+msgid "Total Closing Credit Balances"
+msgstr "إجمالي الأرصدة الختامية الدائنة"
+
+
+msgid "Assets, liabilities, equity, revenue and expenses"
+msgstr "الأصول والخصوم وحقوق الملكية والإيرادات والمصروفات"
+msgid "No accounts or transactions in this section for the selected period."
+msgstr "لا توجد حسابات أو حركات في هذا القسم خلال الفترة المحددة."
+
+msgid "There is a difference in balances or transactions; please review the journal entries."
+msgstr "يوجد اختلاف في الأرصدة أو الحركات؛ يرجى مراجعة قيود اليومية."
+
+msgid "The balance is based on the values prepared by the report. Ensure that posted accounts are included without duplicating parent and child accounts."
+msgstr "يعتمد الرصيد على القيم التي أعدّها التقرير. تأكد من تضمين الحسابات المرحلة دون تكرار الحسابات الرئيسية والفرعية."
+msgid "Show Trial Balance"
+msgstr "عرض ميزان المراجعة"
+
+msgid "Summary View"
+msgstr "العرض المختصر"
+
+msgid "Detailed View"
+msgstr "العرض التفصيلي"
+msgid "Account Statement"
+msgstr "كشف الحساب"
+
+msgid "View account transactions and detailed balance"
+msgstr "عرض حركات الحساب والرصيد بالتفصيل"
+
+msgid "— Select Account —"
+msgstr "— اختر الحساب —"
+
+msgid "Entry Number"
+msgstr "رقم القيد"
+
+msgid "No Transactions"
+msgstr "لا توجد حركات"
+
+msgid "Period Total"
+msgstr "إجمالي الفترة"
+# ===== Cash Flow Statement =====
+
+msgid "Cash Flow Statement"
+msgstr "قائمة التدفقات النقدية"
+
+msgid "View and analyze cash flows during the selected period"
+msgstr "عرض وتحليل التدفقات النقدية خلال الفترة المحددة"
+
+msgid "Opening Cash Balance"
+msgstr "رصيد النقدية الافتتاحي"
+
+msgid "Net Change in Cash"
+msgstr "صافي التغير في النقدية"
+
+msgid "Closing Cash Balance"
+msgstr "رصيد النقدية الختامي"
+
+msgid "Net Cash Flow"
+msgstr "صافي التدفق النقدي"
+msgid "Purchase Return"
+msgstr "مرتجع مشتريات"
+
+msgid "View and analyze purchase invoices and tax over a selected period"
+msgstr "عرض وتحليل فواتير المشتريات والضرائب خلال فترة محددة"
+
+msgid "Purchase and Tax Details"
+msgstr "تفاصيل المشتريات والضرائب"
+
+msgid "Number"
+msgstr "الرقم"
+
+msgid "Before Tax"
+msgstr "قبل الضريبة"
+
+msgid "Tax"
+msgstr "الضريبة"
+
+msgid "After Tax"
+msgstr "بعد الضريبة"
+
+msgid "Manage official information, address, contact details and bank accounts"
+msgstr "إدارة البيانات الرسمية والعنوان ووسائل الاتصال والحسابات البنكية"
+
+msgid "Basic and Official Information"
+msgstr "البيانات الأساسية والرسمية"
+
+msgid "Location and National Address"
+msgstr "بيانات الموقع والعنوان الوطني"
+
+msgid "Contact Information and Logo"
+msgstr "وسائل الاتصال والشعار"
+
+msgid "Bank Account and Notes"
+msgstr "الحساب البنكي والملاحظات"
+
+msgid "Saudi Arabia"
+msgstr "المملكة العربية السعودية"
+
+msgid "Current Logo"
+msgstr "الشعار الحالي"
+
+msgid "Company Logo"
+msgstr "شعار الشركة"
+
+msgid "Save All Changes and Settings"
+msgstr "حفظ كافة التغييرات والإعدادات"
+
+msgid "Company Name"
+msgstr "اسم الشركة"
+
+msgid "Company Name in English"
+msgstr "اسم الشركة بالإنجليزية"
+
+msgid "Tax Number"
+msgstr "الرقم الضريبي"
+
+msgid "Commercial Registration"
+msgstr "السجل التجاري"
+
+msgid "Additional Number"
+msgstr "الرقم الإضافي"
+
+msgid "National Address"
+msgstr "العنوان الوطني"
+
+msgid "Website"
+msgstr "الموقع الإلكتروني"
+
+msgid "Bank Name"
+msgstr "اسم البنك"
+
+msgid "IBAN"
+msgstr "رقم الآيبان"
+
+msgid "Account Number"
+msgstr "رقم الحساب"
+
+msgid "SWIFT Code"
+msgstr "رمز سويفت"
+
+msgid "Your account is not associated with any company. Please register a company account or contact the system administrator."
+msgstr "حسابك الحالي غير مرتبط بأي شركة. يرجى تسجيل حساب شركة أو التواصل مع مدير النظام."
+
+msgid "Company information saved successfully"
+msgstr "تم حفظ بيانات الشركة بنجاح"
+
+msgid "Saving failed, please review the errors shown."
+msgstr "فشل الحفظ، يرجى مراجعة الأخطاء الموضحة."
+
+msgid "ZATCA E-Invoicing Integration Settings"
+msgstr "إعدادات الربط مع هيئة الزكاة والفوترة الإلكترونية"
+
+msgid "Electronic invoicing settings and integration with the Zakat, Tax and Customs Authority"
+msgstr "إعدادات الفوترة الإلكترونية والربط مع هيئة الزكاة والضريبة والجمارك"
+
+msgid "ZATCA Electronic Integration Settings"
+msgstr "إعدادات الربط الإلكتروني مع هيئة الزكاة"
+
+msgid "Integration Environment"
+msgstr "بيئة الربط"
+
+msgid "Sandbox Environment"
+msgstr "البيئة التجريبية"
+
+msgid "Simulation Environment"
+msgstr "بيئة المحاكاة"
+
+msgid "Production Environment"
+msgstr "بيئة الإنتاج الفعلية"
+
+msgid "OTP Verification Code"
+msgstr "رمز التحقق OTP"
+
+msgid "Enter the OTP verification code from the Fatoora portal"
+msgstr "أدخل رمز التحقق OTP من بوابة فاتورة"
+
+msgid "Enable Electronic Integration"
+msgstr "تفعيل الربط الإلكتروني"
+
+msgid "ZATCA Integration Information"
+msgstr "معلومات الربط مع هيئة الزكاة"
+
+msgid "Not Available"
+msgstr "غير متوفر"
+
+msgid "Current Integration Status"
+msgstr "حالة الربط الحالية"
+
+msgid "Start Onboarding"
+msgstr "بدء التسجيل"
+
+msgid "Complete Compliance"
+msgstr "إكمال اختبار الامتثال"
+
+msgid "Issue Production CSID"
+msgstr "إصدار شهادة الإنتاج CSID"
+
+msgid "Save Settings"
+msgstr "حفظ الإعدادات"
+
+msgid "Compliance Request ID"
+msgstr "معرّف طلب الامتثال"
+
+msgid "Compliance Binary Security Token"
+msgstr "رمز الأمان الثنائي للامتثال"
+
+msgid "Production Request ID"
+msgstr "معرّف طلب الإنتاج"
+
+msgid "Production Binary Security Token"
+msgstr "رمز الأمان الثنائي للإنتاج"
+

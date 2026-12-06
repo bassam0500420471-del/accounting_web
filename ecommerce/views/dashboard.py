@@ -10,6 +10,7 @@ from django.db.models.functions import (
 )
 from django.core.paginator import Paginator
 from django.contrib import messages
+from django.utils import timezone
 from django.db.models import (
     Q,
     Sum,
@@ -909,11 +910,20 @@ def category_products(
                 "product_id": product.id,
                 "name": product.get_name(),
                 "sale_price": sale_price,
+                "offer_price": (
+                    str(item.offer_price)
+                    if item.offer_price is not None
+                    else ""
+                ),
+                "offer_end_at": (
+                    timezone.localtime(item.offer_end_at).strftime("%Y-%m-%dT%H:%M")
+                    if item.offer_end_at
+                    else ""
+                ),
                 "image": image_url,
                 "selected": selected,
             }
         )
-
     # ======================================================
     # النتيجة
     # ======================================================
@@ -1119,7 +1129,148 @@ def special_products_add(
             },
             status=400
         )
+    # ======================================================
+    # التحقق من أسعار العروض
+    # ======================================================
 
+    offer_prices = {}
+    offer_end_times = {}
+    if section == "offer":
+
+        submitted_prices = data.get(
+            "offer_prices",
+            {}
+        )
+        submitted_end_times = data.get(
+            "offer_end_times",
+            {}
+        )
+
+        if not isinstance(submitted_end_times, dict):
+            return JsonResponse(
+                {
+                    "success": False,
+                    "message": "بيانات تواريخ انتهاء العروض غير صحيحة.",
+                },
+                status=400
+            )
+        if not isinstance(submitted_prices, dict):
+
+            return JsonResponse(
+                {
+                    "success": False,
+                    "message": "بيانات أسعار العروض غير صحيحة.",
+                },
+                status=400
+            )
+
+        for item in store_products:
+
+            raw_price = submitted_prices.get(
+                str(item.id)
+            )
+
+            if raw_price in (None, ""):
+
+                return JsonResponse(
+                    {
+                        "success": False,
+                        "message": (
+                            f"أدخل سعر العرض للمنتج: "
+                            f"{item.product.get_name()}"
+                        ),
+                    },
+                    status=400
+                )
+
+            try:
+
+                new_price = Decimal(
+                    str(raw_price)
+                )
+
+            except Exception:
+
+                return JsonResponse(
+                    {
+                        "success": False,
+                        "message": "يوجد سعر عرض غير صالح.",
+                    },
+                    status=400
+                )
+
+            original_price = item.product.sale_price
+
+            if (
+                not new_price.is_finite()
+                or new_price <= 0
+                or original_price is None
+                or new_price >= original_price
+            ):
+
+                return JsonResponse(
+                    {
+                        "success": False,
+                        "message": (
+                            f"سعر العرض للمنتج "
+                            f"{item.product.get_name()} "
+                            f"يجب أن يكون أكبر من صفر "
+                           f"وأقل من السعر الأصلي "
+                            f"({original_price})."
+                        ),
+                    },
+                    status=400
+                )
+
+            offer_prices[str(item.id)] = new_price
+            raw_end_time = submitted_end_times.get(
+                str(item.id)
+            )
+
+            if not raw_end_time:
+                return JsonResponse(
+                    {
+                        "success": False,
+                        "message": (
+                            f"حدد تاريخ ووقت انتهاء العرض للمنتج: "
+                            f"{item.product.get_name()}"
+                        ),
+                    },
+                    status=400
+                )
+
+            try:
+                from datetime import datetime
+
+                end_time = datetime.strptime(
+                    raw_end_time,
+                    "%Y-%m-%dT%H:%M"
+                )
+
+                end_time = timezone.make_aware(
+                    end_time,
+                    timezone.get_current_timezone()
+                )
+
+            except (ValueError, TypeError):
+                return JsonResponse(
+                    {
+                        "success": False,
+                        "message": "تاريخ أو وقت انتهاء العرض غير صالح.",
+                    },
+                    status=400
+                )
+
+            if end_time <= timezone.now():
+                return JsonResponse(
+                    {
+                        "success": False,
+                        "message": "يجب أن يكون انتهاء العرض في وقت مستقبلي.",
+                    },
+                    status=400
+                )
+
+            offer_end_times[str(item.id)] = end_time
     # ======================================================
     # تحديد الحقول
     # ======================================================
@@ -1154,13 +1305,30 @@ def special_products_add(
                 0,
             )
 
-        item.save(
-            update_fields=[
-                flag_field,
-                order_field,
-            ]
-        )
+        update_fields = [
+            flag_field,
+            order_field,
+        ]
 
+        if section == "offer":
+
+            item.offer_price = offer_prices[
+                str(item.id)
+            ]
+
+            update_fields.append(
+                "offer_price"
+            )
+            item.offer_end_at = offer_end_times[
+                str(item.id)
+            ]
+
+            update_fields.append(
+                "offer_end_at"
+            )
+        item.save(
+            update_fields=update_fields
+        )
     # ======================================================
     # النتيجة
     # ======================================================

@@ -728,13 +728,13 @@ body {
 
                 <h3>
 
-                    إعدادات معلومات الشركة
+                    {% trans "Company Information Settings" %}
 
                 </h3>
 
                 <p>
 
-                    إدارة البيانات الرسمية والعنوان ووسائل الاتصال والحسابات البنكية
+                    {% trans "Manage official information, address, contact details and bank accounts" %}
 
                 </p>
 
@@ -800,7 +800,7 @@ body {
 
                     <i class="bi bi-building"></i>
 
-                    البيانات الأساسية والرسمية
+                    {% trans "Basic and Official Information" %}
 
                 </div>
 
@@ -921,7 +921,7 @@ body {
 
                     <i class="bi bi-geo-alt-fill"></i>
 
-                    بيانات الموقع والعنوان الوطني
+                    {% trans "Location and National Address" %}
 
                 </div>
 
@@ -941,13 +941,14 @@ body {
 
                             </label>
 
-                            <input
-                                type="text"
-                                name="country"
-                                class="company-form-control"
-                                value="{{ company_info.country|default_if_none:'المملكة العربية السعودية' }}"
-                            >
+{% trans "Saudi Arabia" as default_country %}
 
+<input
+    type="text"
+    name="country"
+    class="company-form-control"
+    value="{{ company_info.country|default_if_none:default_country }}"
+>
                             <div class="company-error">
 
                                 {{ form.country.errors }}
@@ -1155,7 +1156,7 @@ body {
 
                     <i class="bi bi-telephone-fill"></i>
 
-                    وسائل الاتصال والشعار
+                    {% trans "Contact Information and Logo" %}
 
                 </div>
 
@@ -1294,14 +1295,14 @@ body {
 
                                     <span class="company-logo-title">
 
-                                        الشعار الحالي
+                                        {% trans "Current Logo" %}
 
                                     </span>
 
                                     <img
                                         src="{{ company_info.logo.url }}"
                                         class="company-logo"
-                                        alt="شعار الشركة"
+                                        alt="{% trans 'Company Logo' %}"
                                     >
 
                                 </div>
@@ -1328,7 +1329,7 @@ body {
 
                     <i class="bi bi-bank"></i>
 
-                    الحساب البنكي والملاحظات
+                    {% trans "Bank Account and Notes" %}
 
                 </div>
 
@@ -1487,7 +1488,7 @@ body {
 
                     <i class="bi bi-check-circle-fill"></i>
 
-                    حفظ كافة التغييرات والإعدادات
+                    {% trans "Save All Changes and Settings" %}
 
                 </button>
 

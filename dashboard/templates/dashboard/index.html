@@ -1,6 +1,6 @@
 {% extends "layout/base.html" %}
 {% load i18n %}
-
+{% load product_translation %}
 {% block title %}{% trans "Dashboard" %}{% endblock %}
 
 {% block extra_head %}
@@ -202,15 +202,15 @@
                             <th>{% trans "Employee" %}</th>
                             <th>{% trans "Date" %}</th>
                             <th>{% trans "Status" %}</th>
-                            <th>الحضور 1</th>
-                            <th>الانصراف 1</th>
-                            <th>الموقع 1</th>
-                            <th>الحضور 2</th>
-                            <th>الانصراف 2</th>
-                            <th>الموقع 2</th>
-                            <th>الحضور 3</th>
-                            <th>الانصراف 3</th>
-                            <th>الموقع 3</th>
+<th>{% trans "Check In" %} 1</th>
+<th>{% trans "Check Out" %} 1</th>
+<th>{% trans "Location" %} 1</th>
+<th>{% trans "Check In" %} 2</th>
+<th>{% trans "Check Out" %} 2</th>
+<th>{% trans "Location" %} 2</th>
+<th>{% trans "Check In" %} 3</th>
+<th>{% trans "Check Out" %} 3</th>
+<th>{% trans "Location" %} 3</th>
                             <th>{% trans "Notes" %}</th>
                         </tr>
                     </thead>
@@ -223,34 +223,24 @@
                             <td>{{ forloop.counter }}</td>
                             <td>{{ att.employee_number }}</td>
 
-                            <td>
-                                {% if LANGUAGE_CODE == "ar" %}
-                                    {{ att.employee.first_name_ar }}
-                                    {{ att.employee.last_name_ar }}
-                                {% else %}
-                                    {{ att.employee.first_name_en }}
-                                    {{ att.employee.last_name_en }}
-                                {% endif %}
-                            </td>
-
+<td>{{ att.employee|employee_display_name }}</td>
                             <td>{{ att.date }}</td>
 
-                            <td>
-                                {% if att.status == "absent" or att.status == "Absent" or att.status == "غياب" %}
-                                    غائب
-                                {% elif att.status == "present" or att.status == "Present" or att.status == "حضور" %}
-                                    حاضر
-                                {% elif att.status == "late" or att.status == "Late" or att.status == "متأخر" %}
-                                    متأخر
-                                {% elif att.status == "early_leave" or att.status == "Early Leave" or att.status == "خروج مبكر" %}
-                                    خروج مبكر
-                                {% elif att.status == "completed" or att.status == "Completed" %}
-                                    حضور
-                                {% else %}
-                                    {{ att.status }}
-                                {% endif %}
-                            </td>
-
+<td>
+    {% if att.status == "absent" or att.status == "Absent" or att.status == "غياب" %}
+        {% trans "Absent" %}
+    {% elif att.status == "present" or att.status == "Present" or att.status == "حضور" %}
+        {% trans "Present" %}
+    {% elif att.status == "late" or att.status == "Late" or att.status == "متأخر" %}
+        {% trans "Late" %}
+    {% elif att.status == "early_leave" or att.status == "Early Leave" or att.status == "خروج مبكر" %}
+        {% trans "Early Leave" %}
+    {% elif att.status == "completed" or att.status == "Completed" %}
+        {% trans "Completed" %}
+    {% else %}
+        {{ att.status }}
+    {% endif %}
+</td>
                             <td>
                                 {% if att.check_in_1 %}
                                     {{ att.check_in_1|time:"g:i A" }}
@@ -343,8 +333,8 @@
                         <tr>
                             <th>#</th>
                             <th>{% trans "Product Name" %}</th>
-                            <th>الكمية المباعة</th>
-                            <th>إجمالي المبيعات</th>
+<th>{% trans "Quantity Sold" %}</th>
+<th>{% trans "Total Sales" %}</th>
                         </tr>
                     </thead>
 
@@ -353,7 +343,7 @@
                         <tr>
                             <td>{{ forloop.counter }}</td>
 
-                            <td>{{ p.name }}</td>
+                            <td>{{ p|product_display_name }}</td>
 
                             <td class="product-quantity">
                                 {{ p.total_sold|default:0|floatformat:2 }}
@@ -397,7 +387,7 @@
                     {% for p in low_stock_products %}
                         <tr>
                             <td>{{ forloop.counter }}</td>
-                            <td>{{ p.name }}</td>
+                            <td>{{ p|product_display_name }}</td>
                             <td>{{ p.current_stock|default:0 }}</td>
                         </tr>
                     {% empty %}

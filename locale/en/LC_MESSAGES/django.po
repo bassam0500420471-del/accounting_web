@@ -236,17 +236,13 @@ msgstr "Description"
 #: .\accounting\templates\accounting\journal_view.html:747
 #: .\accounting\templates\accounting\journals.html:82
 msgid "Debit"
-msgstr ""
-
+msgstr "Debit"
 #: .\accounting\templates\accounting\accounts\ledger.html:79
 #: .\accounting\templates\accounting\journal_add.html:971
 #: .\accounting\templates\accounting\journal_view.html:751
 #: .\accounting\templates\accounting\journals.html:86
-#, fuzzy
-#| msgid "Creditor"
 msgid "Credit"
-msgstr "Creditor"
-
+msgstr "Credit"
 # | msgid "Cancel"
 #: .\accounting\templates\accounting\accounts\ledger.html:83
 #: .\customers\templates\customers\customers_list.html:162
@@ -505,11 +501,8 @@ msgstr "Description"
 
 #: .\accounting\templates\accounting\journal_add.html:959
 #: .\accounting\templates\accounting\journal_view.html:743
-#, fuzzy
-#| msgid "Accounting"
 msgid "Account"
-msgstr "Accounting"
-
+msgstr "Account"
 #: .\accounting\templates\accounting\journal_add.html:1014
 #: .\accounting\templates\accounting\journal_add.html:1250
 #: .\products\templates\products\product_edit.html:273
@@ -6173,10 +6166,6 @@ msgid "معلومات المورد"
 msgstr "Store Address"
 
 #: .\suppliers\templates\suppliers\supplier_view.html:80
-#, fuzzy
-#| msgid "تنسيق التاريخ"
-msgid "الاسم التجاري"
-msgstr "Date format"
 
 #: .\suppliers\templates\suppliers\supplier_view.html:97
 #, fuzzy
@@ -6433,10 +6422,6 @@ msgstr ""
 msgid "مرحبا بالعالم"
 msgstr "Hello world"
 
-#, fuzzy
-#~| msgid "تنسيق التاريخ"
-#~ msgid "التاريخ"
-#~ msgstr "Date format"
 
 #~ msgid "Check In Time"
 #~ msgstr "Check In Time"
@@ -7782,7 +7767,6 @@ msgstr "Confirmed"
 msgid "تم التسليم"
 msgstr "Delivered"
 
-
 msgid "Order Details"
 msgstr "Order Details"
 
@@ -7870,7 +7854,6 @@ msgstr "Shipped"
 msgid "ملغي"
 msgstr "Cancelled"
 
-
 msgid "Total Customers"
 msgstr "Total Customers"
 
@@ -7897,3 +7880,309 @@ msgstr "No Customers"
 
 msgid "There are no customer orders in this store yet."
 msgstr "There are no customer orders in this store yet."
+msgid "Account Statement"
+msgstr "Account Statement"
+
+msgid "View account transactions and detailed balance"
+msgstr "View account transactions and detailed balance"
+
+msgid "— Select Account —"
+msgstr "— Select Account —"
+
+msgid "Entry Number"
+msgstr "Entry Number"
+
+msgid "Account Ledger"
+msgstr "Account Ledger"
+
+msgid "No Transactions"
+msgstr "No Transactions"
+
+msgid "Period Total"
+msgstr "Period Total"
+
+msgid "Closing Balance"
+msgstr "Closing Balance"
+
+msgid "تقرير ضريبة القيمة المضافة"
+msgstr "Value Added Tax Report"
+
+
+
+
+msgid "(1) المبيعات"
+msgstr "(1) Sales"
+
+msgid "البيان"
+msgstr "Description"
+
+
+msgid "ضريبة القيمة المضافة"
+msgstr "Value Added Tax"
+
+msgid "فواتير المبيعات"
+msgstr "Sales Invoices"
+
+msgid "فواتير نقاط البيع POS"
+msgstr "POS Invoices"
+
+msgid "مرتجعات المبيعات"
+msgstr "Sales Returns"
+
+msgid "ضريبة من قيود يومية"
+msgstr "VAT from Journal Entries"
+
+msgid "صافي ضريبة المبيعات"
+msgstr "Net Sales VAT"
+
+msgid "(2) المشتريات"
+msgstr "(2) Purchases"
+
+msgid "فواتير المشتريات"
+msgstr "Purchase Invoices"
+
+msgid "مرتجعات المشتريات"
+msgstr "Purchase Returns"
+
+msgid "صافي ضريبة المشتريات"
+msgstr "Net Purchase VAT"
+
+msgid "(3) ملخص الفترة"
+msgstr "(3) Period Summary"
+
+msgid "صافي ضريبة الفترة الحالية"
+msgstr "Net VAT for Current Period"
+
+msgid "الرصيد المرحل من الفترات السابقة"
+msgstr "Balance Carried Forward from Previous Periods"
+msgid "تقرير تفصيلي لضريبة القيمة المضافة"
+msgstr "Detailed Value Added Tax Report"
+
+msgid "تقرير تفصيلي لضريبة القيمة المضافة حسب النسبة"
+msgstr "Detailed VAT Report by Tax Rate"
+
+msgid "المبيعات"
+msgstr "Sales"
+
+msgid "نقاط البيع POS"
+msgstr "POS"
+
+msgid "صافي الضريبة"
+msgstr "Net VAT"
+
+msgid "نسبة الضريبة"
+msgstr "Tax Rate"
+
+msgid "قيمة الضريبة"
+msgstr "Tax Amount"
+
+
+
+msgid "القيمة"
+msgstr "Value"
+msgid "المشتريات"
+msgstr "Purchases"
+msgid "تقرير المبيعات الضريبية"
+msgstr "Sales VAT Report"
+
+msgid "تقرير المبيعات والفواتير والضريبة خلال الفترة المحددة"
+msgstr "Sales, Invoices and VAT Report for the Selected Period"
+
+msgid "من تاريخ"
+msgstr "From Date"
+
+msgid "إلى تاريخ"
+msgstr "To Date"
+
+msgid "عرض التقرير"
+msgstr "Show Report"
+
+
+msgid "النوع"
+msgstr "Type"
+
+msgid "الرقم"
+msgstr "Number"
+
+msgid "منشئ الفاتورة"
+msgstr "Invoice Created By"
+
+msgid "طريقة الدفع"
+msgstr "Payment Method"
+
+msgid "قبل الضريبة"
+msgstr "Before Tax"
+
+msgid "الضريبة"
+msgstr "VAT"
+
+msgid "بعد الضريبة"
+msgstr "After Tax"
+
+msgid "الكل"
+msgstr "All"
+
+msgid "فاتورة بيع"
+msgstr "Sales Invoice"
+
+msgid "مرتجع بيع"
+msgstr "Sales Return"
+
+msgid "لا توجد بيانات"
+msgstr "No Data Available"
+msgid "التاريخ"
+msgstr "Date"
+msgid "فاتورة نقاط بيع"
+msgstr "POS Sales Invoice"
+msgid "Purchase Return"
+msgstr "Purchase Return"
+
+msgid "View and analyze purchase invoices and tax over a selected period"
+msgstr "View and analyze purchase invoices and tax over a selected period"
+
+msgid "Purchase and Tax Details"
+msgstr "Purchase and Tax Details"
+
+msgid "Number"
+msgstr "Number"
+
+msgid "Before Tax"
+msgstr "Before Tax"
+
+msgid "Tax"
+msgstr "Tax"
+
+msgid "After Tax"
+msgstr "After Tax"
+
+msgid "Manage official information, address, contact details and bank accounts"
+msgstr "Manage official information, address, contact details and bank accounts"
+
+msgid "Basic and Official Information"
+msgstr "Basic and Official Information"
+
+msgid "Location and National Address"
+msgstr "Location and National Address"
+
+msgid "Contact Information and Logo"
+msgstr "Contact Information and Logo"
+
+msgid "Bank Account and Notes"
+msgstr "Bank Account and Notes"
+
+msgid "Saudi Arabia"
+msgstr "Saudi Arabia"
+
+msgid "Current Logo"
+msgstr "Current Logo"
+
+msgid "Company Logo"
+msgstr "Company Logo"
+
+msgid "Save All Changes and Settings"
+msgstr "Save All Changes and Settings"
+
+msgid "Company Name"
+msgstr "Company Name"
+
+msgid "Company Name in English"
+msgstr "Company Name in English"
+
+msgid "Tax Number"
+msgstr "Tax Number"
+
+msgid "Commercial Registration"
+msgstr "Commercial Registration"
+
+msgid "Additional Number"
+msgstr "Additional Number"
+
+msgid "National Address"
+msgstr "National Address"
+
+msgid "Website"
+msgstr "Website"
+
+msgid "Bank Name"
+msgstr "Bank Name"
+
+msgid "IBAN"
+msgstr "IBAN"
+
+msgid "Account Number"
+msgstr "Account Number"
+
+msgid "SWIFT Code"
+msgstr "SWIFT Code"
+
+msgid "Your account is not associated with any company. Please register a company account or contact the system administrator."
+msgstr "Your account is not associated with any company. Please register a company account or contact the system administrator."
+
+msgid "Company information saved successfully"
+msgstr "Company information saved successfully"
+
+msgid "Saving failed, please review the errors shown."
+msgstr "Saving failed, please review the errors shown."
+
+msgid "ZATCA E-Invoicing Integration Settings"
+msgstr "ZATCA E-Invoicing Integration Settings"
+
+msgid "Electronic invoicing settings and integration with the Zakat, Tax and Customs Authority"
+msgstr "Electronic invoicing settings and integration with the Zakat, Tax and Customs Authority"
+
+msgid "ZATCA Electronic Integration Settings"
+msgstr "ZATCA Electronic Integration Settings"
+
+msgid "Integration Environment"
+msgstr "Integration Environment"
+
+msgid "Sandbox Environment"
+msgstr "Sandbox Environment"
+
+msgid "Simulation Environment"
+msgstr "Simulation Environment"
+
+msgid "Production Environment"
+msgstr "Production Environment"
+
+msgid "OTP Verification Code"
+msgstr "OTP Verification Code"
+
+msgid "Enter the OTP verification code from the Fatoora portal"
+msgstr "Enter the OTP verification code from the Fatoora portal"
+
+msgid "Enable Electronic Integration"
+msgstr "Enable Electronic Integration"
+
+msgid "ZATCA Integration Information"
+msgstr "ZATCA Integration Information"
+
+msgid "Not Available"
+msgstr "Not Available"
+
+msgid "Current Integration Status"
+msgstr "Current Integration Status"
+
+msgid "Start Onboarding"
+msgstr "Start Onboarding"
+
+msgid "Complete Compliance"
+msgstr "Complete Compliance"
+
+msgid "Issue Production CSID"
+msgstr "Issue Production CSID"
+
+msgid "Save Settings"
+msgstr "Save Settings"
+
+msgid "Compliance Request ID"
+msgstr "Compliance Request ID"
+
+msgid "Compliance Binary Security Token"
+msgstr "Compliance Binary Security Token"
+
+msgid "Production Request ID"
+msgstr "Production Request ID"
+
+msgid "Production Binary Security Token"
+msgstr "Production Binary Security Token"

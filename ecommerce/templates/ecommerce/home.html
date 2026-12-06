@@ -88,14 +88,15 @@
 
         </h2>
 
-        <button
-            type="button"
-            class="view-all toggle-products"
-            data-target="offerProducts"
-        >
-{% trans "View All" %}
-        </button>
-
+<button
+    type="button"
+    class="view-all toggle-products"
+    data-target="offerProducts"
+    data-label-more="{% trans 'View All' %}"
+    data-label-less="{% trans 'View Less' %}"
+>
+    {% trans "View All" %}
+</button>
     </div>
 
 
@@ -108,7 +109,7 @@
 
             {% for product in offer_products %}
 
-                {% include "ecommerce/includes/product_card.html" with product=product %}
+                {% include "ecommerce/includes/product_card.html" with product=product is_offer_section=True %}
 
             {% empty %}
 
@@ -144,12 +145,15 @@
 
     </h2>
 
-<button class="view-all toggle-products"
-        data-target="featuredProducts">
-
-{% trans "View All" %}
+<button
+    type="button"
+    class="view-all toggle-products"
+    data-target="featuredProducts"
+    data-label-more="{% trans 'View All' %}"
+    data-label-less="{% trans 'View Less' %}"
+>
+    {% trans "View All" %}
 </button>
-
 </div>
 
         <div class="products-slider">
@@ -208,12 +212,15 @@
 
     </h2>
 
-<button class="view-all toggle-products"
-        data-target="latestProducts">
-
-{% trans "View All" %}
+<button
+    type="button"
+    class="view-all toggle-products"
+    data-target="latestProducts"
+    data-label-more="{% trans 'View All' %}"
+    data-label-less="{% trans 'View Less' %}"
+>
+    {% trans "View All" %}
 </button>
-
 </div>
 
         <div class="products-slider">
@@ -274,12 +281,15 @@
         Products count: {{ count }}
     {% endblocktrans %}
 </p>
-<button class="view-all toggle-products"
-        data-target="category-{{ category.id }}">
-
-{% trans "View All" %}
+<button
+    type="button"
+    class="view-all toggle-products"
+    data-target="category-{{ category.id }}"
+    data-label-more="{% trans 'View All' %}"
+    data-label-less="{% trans 'View Less' %}"
+>
+    {% trans "View All" %}
 </button>
-
         </div>
 
         <div class="products-slider">

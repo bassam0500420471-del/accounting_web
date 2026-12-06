@@ -150,17 +150,16 @@
 
             <!-- Search -->
 
-            <form class="search-box"
-                  
-                  method="GET">
-
+<form class="search-box"
+      method="GET"
+      action="{% url 'ecommerce:products' store_slug=store.slug %}">
                 <input type="search"
                        name="q"
                        placeholder="ابحث عن المنتجات..."
                        value="{{ request.GET.q }}">
 
 
-                <button type="button">
+                <button type="submit">
 
                     <i class="bi bi-search-heart"></i>
 

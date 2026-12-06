@@ -1,7 +1,7 @@
 {% extends "layout/base.html" %}
 {% load i18n %}
 {% load l10n %}
-
+{% load product_translation %}
 {% block title %}
 {% trans "Invoice Payment" %}
 {% endblock %}
@@ -57,7 +57,7 @@
                 class="form-control"
                 inputmode="decimal"
                 dir="ltr"
-                style="text-align: right;"
+                style="text-align: {% if CURRENT_LANGUAGE == 'ar' %}right{% else %}left{% endif %};"
                 value="{{ paid_amount|floatformat:2|unlocalize }}"
                 required
             >
@@ -83,6 +83,7 @@
                 class="form-control"
                 value="{{ remaining|floatformat:2|unlocalize }}"
                 readonly
+    style="text-align: {% if CURRENT_LANGUAGE == 'ar' %}right{% else %}left{% endif %};"
             >
 
         </td>
@@ -110,7 +111,7 @@
                 {% for method in payment_methods %}
 
                     <option value="{{ method.id }}">
-                        {{ method.name }}
+                            {{ method.name|category_display_name }}
                     </option>
 
                 {% endfor %}
@@ -319,11 +320,6 @@ document.addEventListener("DOMContentLoaded", function () {
             remaining.toFixed(2);
 
 
-        remainingInput.style.direction =
-            "ltr";
-
-        remainingInput.style.textAlign =
-            "right";
     }
 
 

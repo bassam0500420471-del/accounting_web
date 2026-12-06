@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from decimal import Decimal
-
+from django.utils.translation import gettext as _
 from purchase.models import PurchaseInvoice, PurchaseReturn
 from sales.models import SalesInvoice, ReturnInvoice
 from pos.models import Invoice as PosInvoice
@@ -63,7 +63,7 @@ def purchase_vat_report(request):
 
         rows.append({
             "date": inv.date_invoice,
-            "type": "فاتورة مشتريات",
+            "type": _("Purchase Invoice"),
             "number": inv.invoice_no,
             "before_tax": inv.total_before_tax,
             "tax": tax_value,
@@ -80,7 +80,7 @@ def purchase_vat_report(request):
     for ret in returns:
         rows.append({
             "date": ret.return_date,
-            "type": "مرتجع مشتريات",
+            "type": _("Purchase Return"),
             "number": ret.return_no or "",
             "before_tax": -ret.total_before_tax,
             "tax": -ret.tax_value,

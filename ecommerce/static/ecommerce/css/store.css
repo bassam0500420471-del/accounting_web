@@ -2211,7 +2211,7 @@ html[dir="ltr"] .notification-float {
    MOBILE HEADER + NAVBAR FINAL OVERRIDE
    ========================================================== */
 
-@media (max-width: 768px) {
+@media (max-width: 992px) {
 
     /* ======================================================
        HEADER
@@ -5285,4 +5285,119 @@ html.mobile-store-device .navbar-links li a {
         grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     }
 
+}
+/* ======================================
+   عداد تنازلي لعروض المنتجات فقط
+====================================== */
+
+.offer-countdown {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 8px auto;
+    padding: 6px 12px;
+    width: fit-content;
+    background: #fff0f0;
+    border: 1px solid #ffd1d1;
+    border-radius: 8px;
+    color: #d60000;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.offer-countdown-time {
+    direction: ltr;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: #d60000;
+}
+/* تحسين عرض عداد العروض */
+.offer-countdown {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 8px 0;
+    justify-content: center;
+}
+
+/* وضوح العداد في الجوال */
+@media (max-width: 768px) {
+    .offer-countdown {
+        width: 100%;
+        padding: 9px 6px;
+        gap: 6px;
+        font-size: 13px;
+        border-radius: 8px;
+        white-space: nowrap;
+    }
+
+    .offer-countdown-time {
+        font-size: 15px;
+        letter-spacing: 0.5px;
+        font-weight: 900;
+    }
+}
+/* ======================================
+   عداد عروض بارز جدًا في الجوال
+====================================== */
+
+@media (max-width: 576px), (hover: none) and (pointer: coarse) {
+
+    .offer-countdown {
+        width: 100%;
+        min-height: 46px;
+        box-sizing: border-box;
+        margin: 10px 0;
+        padding: 10px 5px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+
+        background: #d90000;
+        border: 1px solid #b90000;
+        border-radius: 9px;
+
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 900;
+
+        box-shadow: 0 3px 8px rgba(217, 0, 0, 0.25);
+        white-space: nowrap;
+    }
+
+    .offer-countdown i {
+        color: #ffffff;
+        font-size: 17px;
+    }
+
+    .offer-countdown-time {
+        color: #ffffff;
+        font-size: 19px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        direction: ltr;
+    }
+}
+/* إبراز أرقام العداد */
+.offer-countdown-time {
+    color: #ffffff !important;
+    font-size: 26px !important;
+    font-weight: 900 !important;
+    letter-spacing: 2px !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+}
+/* توحيد لون عداد العروض في الكمبيوتر والجوال */
+.offer-countdown {
+    background: #d90000 !important;
+    border: 1px solid #b90000 !important;
+    color: #ffffff !important;
+}
+
+.offer-countdown span,
+.offer-countdown i,
+.offer-countdown-time {
+    color: #ffffff !important;
 }

@@ -108,7 +108,7 @@ INSTALLED_APPS = [
     'payments',
     'reports',
     'accounts',
-
+   'website',
     # POS
     'pos',
 

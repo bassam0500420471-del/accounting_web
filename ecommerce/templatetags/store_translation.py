@@ -129,3 +129,24 @@ def store_translate(value):
     """Translate any dynamic text into the selected language."""
 
     return translate_to_current_language(value)
+@register.filter
+def store_price(value):
+    """Format prices without unnecessary trailing zeros."""
+
+    try:
+        from decimal import Decimal, InvalidOperation
+
+        price = Decimal(str(value))
+
+        if not price.is_finite():
+            return value
+
+        formatted = format(price, "f")
+
+        if "." in formatted:
+            formatted = formatted.rstrip("0").rstrip(".")
+
+        return formatted
+
+    except (InvalidOperation, ValueError, TypeError):
+        return value

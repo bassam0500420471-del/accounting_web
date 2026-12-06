@@ -1,8 +1,9 @@
 {% extends "layout/base.html" %}
 {% load humanize %}
+{% load i18n %}
+{% get_current_language as CURRENT_LANGUAGE %}
 
-{% block title %}تقرير تفصيلي لضريبة القيمة المضافة{% endblock %}
-
+{% block title %}{% trans "تقرير تفصيلي لضريبة القيمة المضافة" %}{% endblock %}
 {% block content %}
 
 <style>
@@ -279,14 +280,14 @@ body {
 
 <div class="container mt-4">
 
-    <div class="vat-report-wrapper">
+    <div class="vat-report-wrapper" dir="{% if CURRENT_LANGUAGE == 'ar' %}rtl{% else %}ltr{% endif %}">
 
         <!-- =====================================================
              عنوان الصفحة
         ====================================================== -->
 
         <h3 class="page-title">
-            📊 تقرير تفصيلي لضريبة القيمة المضافة حسب النسبة
+            📊 {% trans "تقرير تفصيلي لضريبة القيمة المضافة حسب النسبة" %}
         </h3>
 
 
@@ -302,7 +303,7 @@ body {
                 <div class="col-md-4">
 
                     <label class="form-label fw-bold">
-                        من تاريخ
+                        {% trans "من تاريخ" %}
                     </label>
 
                     <input
@@ -320,7 +321,7 @@ body {
                 <div class="col-md-4">
 
                     <label class="form-label fw-bold">
-                        إلى تاريخ
+                        {% trans "إلى تاريخ" %}
                     </label>
 
                     <input
@@ -341,7 +342,7 @@ body {
                         type="submit"
                         class="btn btn-report w-100 fw-bold"
                     >
-                        🔍 عرض التقرير
+                        🔍 {% trans "عرض التقرير" %}
                     </button>
 
                 </div>
@@ -361,7 +362,7 @@ body {
         <div class="report-section">
 
             <div class="section-header">
-                🛒 المبيعات
+                🛒 {% trans "المبيعات" %}
             </div>
 
             <div class="table-responsive">
@@ -370,10 +371,10 @@ body {
 
                     <thead>
                         <tr>
-                            <th>نسبة الضريبة</th>
-                            <th>قبل الضريبة</th>
-                            <th>قيمة الضريبة</th>
-                            <th>بعد الضريبة</th>
+                            <th>{% trans "نسبة الضريبة" %}</th>
+                            <th>{% trans "قبل الضريبة" %}</th>
+                            <th>{% trans "قيمة الضريبة" %}</th>
+                            <th>{% trans "بعد الضريبة" %}</th>
                         </tr>
                     </thead>
 
@@ -408,7 +409,7 @@ body {
                                 colspan="4"
                                 class="empty-row text-center"
                             >
-                                لا توجد بيانات
+                                {% trans "لا توجد بيانات" %}
                             </td>
                         </tr>
 
@@ -430,7 +431,7 @@ body {
         <div class="report-section">
 
             <div class="section-header">
-                🧾 نقاط البيع POS
+                🧾 {% trans "نقاط البيع POS" %}
             </div>
 
             <div class="table-responsive">
@@ -439,10 +440,10 @@ body {
 
                     <thead>
                         <tr>
-                            <th>نسبة الضريبة</th>
-                            <th>قبل الضريبة</th>
-                            <th>قيمة الضريبة</th>
-                            <th>بعد الضريبة</th>
+<th>{% trans "نسبة الضريبة" %}</th>
+<th>{% trans "قبل الضريبة" %}</th>
+<th>{% trans "قيمة الضريبة" %}</th>
+<th>{% trans "بعد الضريبة" %}</th>
                         </tr>
                     </thead>
 
@@ -477,7 +478,7 @@ body {
                                 colspan="4"
                                 class="empty-row text-center"
                             >
-                                لا توجد بيانات
+                                {% trans "لا توجد بيانات" %}
                             </td>
                         </tr>
 
@@ -499,7 +500,7 @@ body {
         <div class="report-section">
 
             <div class="section-header">
-                🛍️ المشتريات
+                🛍️ {% trans "المشتريات" %}
             </div>
 
             <div class="table-responsive">
@@ -508,10 +509,10 @@ body {
 
                     <thead>
                         <tr>
-                            <th>نسبة الضريبة</th>
-                            <th>قبل الضريبة</th>
-                            <th>قيمة الضريبة</th>
-                            <th>بعد الضريبة</th>
+<th>{% trans "نسبة الضريبة" %}</th>
+<th>{% trans "قبل الضريبة" %}</th>
+<th>{% trans "قيمة الضريبة" %}</th>
+<th>{% trans "بعد الضريبة" %}</th>
                         </tr>
                     </thead>
 
@@ -546,7 +547,7 @@ body {
                                 colspan="4"
                                 class="empty-row text-center"
                             >
-                                لا توجد بيانات
+                                {% trans "لا توجد بيانات" %}
                             </td>
                         </tr>
 
@@ -568,7 +569,7 @@ body {
         <div class="net-vat-section">
 
             <div class="section-header">
-                🧮 صافي الضريبة
+                🧮 {% trans "صافي الضريبة" %}
             </div>
 
             <div class="table-responsive">
@@ -577,8 +578,8 @@ body {
 
                     <thead>
                         <tr>
-                            <th>البيان</th>
-                            <th>القيمة</th>
+                            <th>{% trans "البيان" %}</th>
+                            <th>{% trans "القيمة" %}</th>
                         </tr>
                     </thead>
 
@@ -587,7 +588,7 @@ body {
                         <tr>
 
                             <td class="fw-bold">
-                                صافي ضريبة الفترة الحالية
+                                {% trans "صافي ضريبة الفترة الحالية" %}
                             </td>
 
                             <td class="net-vat-value">

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-
+from django.utils import timezone
 from django.http import JsonResponse
 from django.contrib import messages
 
@@ -223,10 +223,16 @@ def merge_guest_cart(request, store, customer):
         ).first()
 
         if item:
+
             item.quantity += quantity
-            item.save(update_fields=["quantity"])
+            item.price = price
+
+            item.save(
+                update_fields=["quantity", "price"]
+            )
 
         else:
+
             CartItem.objects.create(
                 cart=cart,
                 product=product,
@@ -361,7 +367,7 @@ def home(request, store_slug):
     # العروض
     # =================================================
 
-    offer_ids = (
+    offer_store_products = (
         StoreProduct.objects
         .filter(
             store=store,
@@ -369,23 +375,26 @@ def home(request, store_slug):
             product__active=True,
             is_visible=True,
             is_offer=True,
+            offer_end_at__gt=timezone.now(),
         )
+        .select_related("product")
         .order_by(
             "offer_order",
             "id",
-        )
-        .values_list(
-            "product_id",
-            flat=True,
         )[:8]
     )
 
-    offer_products = Product.objects.filter(
-        id__in=offer_ids,
-        company=company,
-        active=True,
-    )
+    offer_products = []
 
+    for store_product in offer_store_products:
+
+        product = store_product.product
+
+        product.offer_price = store_product.offer_price
+
+        product.offer_end_at = store_product.offer_end_at
+
+        offer_products.append(product)
     # =================================================
     # وصل حديثًا
     # =================================================
@@ -424,6 +433,7 @@ def home(request, store_slug):
     best_products = products.order_by(
         "-current_stock"
     )[:8]
+
 
     # =================================================
     # أقسام التصنيفات
@@ -498,6 +508,132 @@ def home(request, store_slug):
 
     )
 
+# =====================================================
+# مقارنة أسعار منتجات التصنيف
+# =====================================================
+
+
+def product_compare(request, store_slug, product_id):
+
+    import re
+
+    store = get_store(store_slug)
+
+    selected_product = get_object_or_404(
+        Product,
+        id=product_id,
+        company=store.company,
+        active=True,
+    )
+
+    if not selected_product.category:
+        return redirect("ecommerce:home", store_slug=store.slug)
+
+    # الكلمات الوصفية التي لا تحدد نوع المنتج
+    ignored_words = {
+        "فاخر", "ممتاز", "اصلي", "طازج",
+        "كبير", "صغير", "طويل", "قصير",
+        "حبه", "الحبه", "عبوه", "كرتون",
+        "كيلو", "جرام", "جم", "مل", "لتر",
+        "قطعه", "قطع", "عدد", "منتج", "تجريبي",
+        "new", "premium", "original", "fresh",
+        "large", "small", "product",
+    }
+
+    def get_product_words(product):
+        name = product.name_ar or product.name or product.name_en or ""
+
+        # توحيد بعض أشكال الحروف العربية
+        name = name.translate(str.maketrans({
+            "أ": "ا",
+            "إ": "ا",
+            "آ": "ا",
+            "ى": "ي",
+        }))
+
+        words = set(re.findall(r"\w+", name.lower()))
+
+        # تجاهل أل التعريف لتوحيد مثل: الأرز وأرز
+        normalized_words = set()
+
+        for word in words:
+            if word.startswith("ال") and len(word) > 4:
+                word = word[2:]
+
+            if word not in ignored_words and len(word) > 1:
+                normalized_words.add(word)
+
+        return normalized_words
+
+    selected_words = get_product_words(selected_product)
+
+    store_products = (
+        StoreProduct.objects
+        .filter(
+            store=store,
+            is_visible=True,
+            product__company=store.company,
+            product__active=True,
+            product__category=selected_product.category,
+        )
+        .select_related("product", "product__category")
+        .prefetch_related(
+            "product__images",
+            "product__variants",
+        )
+        .order_by("sort_order", "id")
+    )
+
+    products_list = []
+
+    for store_product in store_products:
+
+        product = store_product.product
+
+        # لا نقارن إلا المنتجات التي تشترك في كلمة دالة
+        # على نوع المنتج، مع الاحتفاظ بالمنتج المختار دائماً.
+        product_words = get_product_words(product)
+
+        if product.id != selected_product.id:
+            if not selected_words.intersection(product_words):
+                continue
+
+        if (
+            store_product.is_offer
+            and store_product.offer_price is not None
+            and store_product.offer_end_at
+            and store_product.offer_end_at > timezone.now()
+        ):
+            current_price = store_product.offer_price
+            product.offer_price = store_product.offer_price
+            product.offer_end_at = store_product.offer_end_at
+        else:
+            current_price = product.sale_price
+
+        product.comparison_price = current_price
+        products_list.append(product)
+
+    cheapest_price = min(
+        (p.comparison_price for p in products_list),
+        default=None,
+    )
+
+    for product in products_list:
+        product.is_cheapest = (
+            cheapest_price is not None
+            and product.comparison_price == cheapest_price
+        )
+
+    return render(
+        request,
+        "ecommerce/product_compare.html",
+        {
+            "store": store,
+            "products": products_list,
+            "selected_product": selected_product,
+            "comparison_page": True,
+        }
+    )
 
 # =====================================================
 # المنتجات
@@ -2443,7 +2579,26 @@ def add_to_cart(request, store_slug, product_id):
         company=store.company,
         active=True,
     )
+    # =================================================
+    # تحديد السعر الفعلي للمنتج حسب عروض المتجر
+    # =================================================
 
+    store_product = StoreProduct.objects.filter(
+        store=store,
+        product=product,
+        is_visible=True,
+        is_offer=True,
+        offer_price__isnull=False,
+        offer_price__gt=0,
+    ).first()
+
+    cart_price = (
+        store_product.offer_price
+        if store_product
+        else product.sale_price
+    )
+
+    cart_price = Decimal(str(cart_price))
     # =================================================
     # سلة الزائر
     # =================================================
@@ -2476,14 +2631,14 @@ def add_to_cart(request, store_slug, product_id):
 
             data[key] = {
                 "quantity": str(quantity + Decimal("1")),
-                "price": str(price),
+                "price": str(cart_price),
             }
 
         else:
 
             data[key] = {
                 "quantity": "1",
-                "price": str(product.sale_price),
+                "price": str(cart_price),
             }
 
         save_guest_cart_data(request, store, data)
@@ -2520,7 +2675,11 @@ def add_to_cart(request, store_slug, product_id):
     if item:
 
         item.quantity += Decimal("1")
-        item.save(update_fields=["quantity"])
+        item.price = cart_price
+
+        item.save(
+            update_fields=["quantity", "price"]
+        )
 
     else:
 
@@ -2528,7 +2687,7 @@ def add_to_cart(request, store_slug, product_id):
             cart=cart,
             product=product,
             variant=None,
-            price=product.sale_price,
+            price=cart_price,
             quantity=Decimal("1"),
         )
 

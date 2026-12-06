@@ -1,6 +1,10 @@
 {% load static i18n store_translation %}
 
-<div class="product-card wishlist-card">
+<div class="product-card wishlist-card{% if comparison_page and product.is_cheapest %} comparison-cheapest{% endif %}">
+
+{% if comparison_page and product.is_cheapest %}
+    <div class="comparison-cheapest-label">الأقل سعراً</div>
+{% endif %}
 
 
 {% if wishlist_page %}
@@ -217,12 +221,11 @@
 
         <!-- مقارنة -->
 
-        <a
-            href="javascript:void(0)"
-            class="compare-btn"
-            data-product="{{ product.id }}"
-            title="{% trans 'Compare' %}">
-
+<a
+    href="{% url 'ecommerce:product_compare' store.slug product.id %}"
+    class="compare-btn"
+    data-product="{{ product.id }}"
+    title="{% trans 'Compare' %}">
             <i class="bi bi-arrow-left-right"></i>
 
         </a>
@@ -243,7 +246,7 @@
 
     <!-- التصنيف -->
 
-    {% if product.category %}
+    {% if product.category and not is_offer_section %}
 
         <div class="product-category">
 
@@ -257,7 +260,17 @@
     <!-- ======================================================
          اسم المنتج
     ======================================================= -->
-
+{% if is_offer_section and product.offer_end_at %}
+    <div
+        class="offer-countdown"
+        data-end-time="{{ product.offer_end_at|date:'c' }}"
+        dir="rtl"
+    >
+        <i class="bi bi-clock"></i>
+        <span>متبقي</span>
+        <strong class="offer-countdown-time">00:00:00</strong>
+    </div>
+{% endif %}
     <div
         class="product-name product-name-tooltip"
         data-full-name="{{ product|store_product_name|escape }}"
@@ -270,58 +283,100 @@
     </div>
 
 
+{% if product.description %}
+<div class="store-product-description">
+
+    <div class="store-product-description-text">
+        {{ product.description }}
+    </div>
+
+    <div class="store-description-slider" hidden>
+        <span class="store-description-arrow">▲</span>
+        <div class="store-description-track">
+            <div class="store-description-handle">
+                <span>↕</span>
+            </div>
+        </div>
+        <span class="store-description-arrow">▼</span>
+    </div>
+
+    <button
+        type="button"
+        onclick="return toggleStoreProductDescription(this);"
+        class="store-product-description-toggle"
+        data-more="عرض المزيد"
+        data-less="عرض أقل"
+        hidden
+    >
+        عرض المزيد
+    </button>
+
+</div>
+{% endif %}
+
     <!-- التقييم -->
 
     <div class="product-rating">
-
         ★★★★★
 
     </div>
 
 
-    <!-- السعر -->
+<!-- السعر -->
 
-    <div class="product-price">
+<div class="product-price">
 
+    {% if product.offer_price %}
 
-        {% if product.sale_price %}
+        <span class="current-price">
 
-            <span class="current-price">
+            {{ product.offer_price|store_price }}
 
-                {{ product.sale_price }}
+            {{ store.currency.symbol|default:"ر.س" }}
 
-                {{ store.currency.symbol|default:"ر.س" }}
+        </span>
 
-            </span>
+        <span class="old-price offer-original-price">
 
+            {{ product.sale_price|store_price }}
 
-            {% if product.price %}
+            {{ store.currency.symbol|default:"ر.س" }}
 
-                <span class="old-price">
+        </span>
 
-                    {{ product.price }}
+    {% elif product.sale_price %}
 
-                </span>
+        <span class="current-price">
 
-            {% endif %}
+            {{ product.sale_price|store_price }}
 
+            {{ store.currency.symbol|default:"ر.س" }}
 
-        {% else %}
+        </span>
 
-            <span class="current-price">
+        {% if product.price %}
 
-                {{ product.price }}
+            <span class="old-price">
 
-                {{ store.currency.symbol|default:"ر.س" }}
+                {{ product.price|store_price }}
 
             </span>
 
         {% endif %}
 
+    {% else %}
 
-    </div>
+        <span class="current-price">
 
+            {{ product.price }}
 
+            {{ store.currency.symbol|default:"ر.س" }}
+
+        </span>
+
+    {% endif %}
+
+</div>
     <!-- ======================================================
          زر السلة
     ======================================================= -->
@@ -403,18 +458,27 @@
 
         <div class="product-lightbox-dots"></div>
 
-
     </div>
 
 </div>
 
+{% endif %}
 
 <style>
+/* السعر الأصلي المشطوب بالأسود */
+.offer-original-price {
+    color: #000000 !important;
+    text-decoration: line-through !important;
+    opacity: 1 !important;
+}
 
+/* سعر العرض الحالي بالأحمر */
+.product-price .current-price {
+    color: #dc3545 !important;
+}
 /* ==========================================================
    السماح للعناصر العائمة بالخروج من الكرت
 ========================================================== */
-
 .product-card,
 .product-content {
 
@@ -444,6 +508,104 @@
 
 }
 
+/* ==========================================================
+   وصف المنتج في كرت المتجر
+========================================================== */
+
+.store-product-description {
+    width: 100%;
+    margin: 5px 0 10px;
+    text-align: start;
+    font-size: 15px;
+    line-height: 1.8;
+    color: #222222;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.store-product-description-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    overflow: hidden;
+    white-space: normal;
+}
+
+.store-product-description-text.expanded {
+    display: block;
+    -webkit-line-clamp: unset;
+
+    height: 54px;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    white-space: normal;
+    scrollbar-width: thin;
+    scrollbar-color: #888 #eeeeee;
+
+    padding-left: 5px;
+}
+.store-product-description-toggle {
+    margin-top: 4px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #198754;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* تحسين وضوح وصف المنتج على الجوال */
+html.mobile-store-device .store-product-description {
+    font-size: 22px !important;
+    line-height: 1.8 !important;
+    color: #111111 !important;
+    font-weight: 800 !important;
+}
+
+html.mobile-store-device .store-product-description-text {
+    font-size: 22px !important;
+    color: #111111 !important;
+    font-weight: 800 !important;
+}
+/* سحاب واضح لوصف المنتج على الجوال */
+html.mobile-store-device
+.store-product-description-text.expanded {
+    display: block !important;
+    height: 120px !important;
+    max-height: 120px !important;
+    overflow-y: scroll !important;
+    overflow-x: hidden !important;
+    -webkit-line-clamp: unset !important;
+
+    scrollbar-width: auto !important;
+    scrollbar-color: #087a3c #dedede !important;
+    padding-left: 8px !important;
+}
+
+/* شكل السحاب في متصفحات الجوال */
+html.mobile-store-device
+.store-product-description-text.expanded::-webkit-scrollbar {
+    width: 9px;
+}
+
+html.mobile-store-device
+.store-product-description-text.expanded::-webkit-scrollbar-track {
+    background: #dedede;
+    border-radius: 10px;
+}
+
+html.mobile-store-device
+.store-product-description-text.expanded::-webkit-scrollbar-thumb {
+    background: #087a3c;
+    border-radius: 10px;
+    border: 1px solid #ffffff;
+}
+html.mobile-store-device .store-product-description-toggle {
+    font-size: 20px !important;
+    color: #087a3c !important;
+    font-weight: 900 !important;
+}
 
 /* ==========================================================
    الاسم الكامل العائم
@@ -630,8 +792,7 @@
 
     position: absolute;
 
-    top: 50%;
-
+top: 65%;
     transform: translateY(-50%);
 
     width: 32px;
@@ -800,9 +961,35 @@ html.mobile-store-device .product-card {
     min-width: 320px !important;
     max-width: 320px !important;
 
+    display: flex !important;
+    flex-direction: column !important;
+
 }
 
+html.mobile-store-device .product-content {
 
+    display: flex !important;
+    flex-direction: column !important;
+
+    flex: 0 0 420px !important;
+
+    height: 420px !important;
+    min-height: 420px !important;
+
+    box-sizing: border-box !important;
+
+}
+html.mobile-store-device .product-price {
+
+    margin-top: auto !important;
+
+}
+
+html.mobile-store-device .add-cart-btn {
+
+    margin-top: 12px !important;
+
+}
 html.mobile-store-device .product-image-gallery {
 
     height: 300px !important;
@@ -911,11 +1098,10 @@ html.mobile-store-device .product-price {
 
     gap: 12px !important;
 
-    margin-top: 10px !important;
+    margin-top: auto !important;
     margin-bottom: 18px !important;
 
 }
-
 
 /* ==========================================================
    السعر الحالي
@@ -947,8 +1133,26 @@ html.mobile-store-device .old-price {
     color: #444 !important;
 
 }
+html.mobile-store-device .product-price .old-price.offer-original-price {
 
+    color: #000000 !important;
 
+    font-size: 25px !important;
+
+    font-weight: 900 !important;
+
+    line-height: 1.5 !important;
+
+    text-decoration: line-through !important;
+
+    opacity: 1 !important;
+
+}
+html.mobile-store-device .product-price .current-price {
+
+    color: #dc3545 !important;
+
+}
 /* ==========================================================
    زر إضافة للسلة
 ========================================================== */
@@ -958,6 +1162,10 @@ html.mobile-store-device .add-cart-btn {
     width: 100% !important;
 
     height: 58px !important;
+    min-height: 58px !important;
+    flex: 0 0 58px !important;
+
+    margin-top: 0 !important;
 
     font-size: 21px !important;
 
@@ -966,7 +1174,50 @@ html.mobile-store-device .add-cart-btn {
     border-radius: 40px !important;
 
 }
+/* ==================================================
+   ضبط ارتفاع محتويات كروت المنتجات على الجوال
+================================================== */
 
+html.mobile-store-device .product-content {
+    padding: 12px !important;
+}
+
+html.mobile-store-device .product-name,
+html.mobile-store-device .product-name-tooltip {
+    font-size: 34px !important;
+    line-height: 1.3 !important;
+    height: 90px !important;
+    min-height: 90px !important;
+}
+
+html.mobile-store-device .product-rating {
+    margin: 6px 0 !important;
+}
+
+html.mobile-store-device .store-product-description {
+    margin: 3px 0 5px !important;
+}
+
+html.mobile-store-device .store-product-description-text {
+    font-size: 18px !important;
+    line-height: 1.45 !important;
+}
+
+html.mobile-store-device .store-product-description-toggle {
+    font-size: 15px !important;
+    margin-top: 2px !important;
+}
+
+html.mobile-store-device .product-price {
+    margin-bottom: 6px !important;
+}
+
+html.mobile-store-device .add-cart-btn {
+    height: 48px !important;
+    min-height: 48px !important;
+    flex: 0 0 48px !important;
+    font-size: 18px !important;
+}
 /* ==========================================================
    الاسم العائم - الجوال الحقيقي
 ========================================================== */
@@ -2262,7 +2513,145 @@ document.addEventListener("DOMContentLoaded", function () {
     );
 
 });
+/* ==========================================================
+   توسيع واختصار وصف المنتج
+========================================================== */
 
+function initStoreProductDescriptions() {
+
+    document.querySelectorAll(
+        ".store-product-description"
+    ).forEach(function(description) {
+
+        const text = description.querySelector(
+            ".store-product-description-text"
+        );
+
+        const button = description.querySelector(
+            ".store-product-description-toggle"
+        );
+
+        if (!text || !button || button.dataset.initialized) {
+            return;
+        }
+
+        button.dataset.initialized = "1";
+
+        requestAnimationFrame(function() {
+
+            if (text.scrollHeight > text.clientHeight + 2) {
+                button.hidden = false;
+            }
+
+        });
+
+    });
+
+}
+
+
+initStoreProductDescriptions();
+
+
+function toggleStoreProductDescription(button) {
+
+    const description = button.closest(
+        ".store-product-description"
+    );
+
+    if (!description) {
+        return false;
+    }
+
+    const text = description.querySelector(
+        ".store-product-description-text"
+    );
+
+    if (!text) {
+        return false;
+    }
+
+    const expanded = text.classList.toggle("expanded");
+
+    button.textContent = expanded
+        ? button.dataset.less
+        : button.dataset.more;
+
+    return false;
+}
+// ======================================
+// عداد تنازلي لعروض المنتجات
+// ======================================
+
+function initOfferCountdowns() {
+
+    document.querySelectorAll(
+        ".offer-countdown"
+    ).forEach(function (counter) {
+
+        if (counter.dataset.initialized === "true") {
+            return;
+        }
+
+        counter.dataset.initialized = "true";
+
+        const endTime = new Date(
+            counter.dataset.endTime
+        ).getTime();
+
+        const timeElement = counter.querySelector(
+            ".offer-countdown-time"
+        );
+
+        function updateCountdown() {
+
+            const remaining = endTime - Date.now();
+
+            if (remaining <= 0) {
+                timeElement.textContent = "00:00:00";
+                counter.remove();
+                return;
+            }
+
+            const hours = Math.floor(
+                remaining / (1000 * 60 * 60)
+            );
+
+            const minutes = Math.floor(
+                (remaining % (1000 * 60 * 60)) / (1000 * 60)
+            );
+
+            const seconds = Math.floor(
+                (remaining % (1000 * 60)) / 1000
+            );
+
+            timeElement.textContent =
+                String(hours).padStart(2, "0") + ":" +
+                String(minutes).padStart(2, "0") + ":" +
+                String(seconds).padStart(2, "0");
+        }
+
+        updateCountdown();
+
+        const timer = setInterval(function () {
+
+            if (!document.body.contains(counter)) {
+                clearInterval(timer);
+                return;
+            }
+
+            updateCountdown();
+
+            if (!counter.isConnected) {
+                clearInterval(timer);
+            }
+
+        }, 1000);
+
+    });
+
+}
+
+initOfferCountdowns();
 </script>
 
-{% endif %}

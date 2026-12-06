@@ -1,6 +1,8 @@
 {% extends "layout/base.html" %}
 {% load static %}
-{% block title %}قائمة التدفقات النقدية{% endblock %}
+{% load i18n %}
+{% load product_translation %}
+{% block title %}{% trans "Cash Flow Statement" %}{% endblock %}
 
 {% block content %}
 
@@ -898,13 +900,13 @@ body {
 
                 <h3>
 
-                    قائمة التدفقات النقدية
+                    {% trans "Cash Flow Statement" %}
 
                 </h3>
 
                 <p>
 
-                    عرض وتحليل التدفقات النقدية خلال الفترة المحددة
+                    {% trans "View and analyze cash flows during the selected period" %}
 
                 </p>
 
@@ -922,7 +924,8 @@ body {
 
             <div class="cashflow-card-header">
 
-                قائمة التدفقات النقدية
+                {% trans "Cash Flow Statement" %}
+
 
             </div>
 
@@ -946,7 +949,7 @@ body {
 
                             <label class="cashflow-label">
 
-                                من تاريخ
+                                {% trans "From Date" %}
 
                             </label>
 
@@ -966,7 +969,7 @@ body {
 
                             <label class="cashflow-label">
 
-                                إلى تاريخ
+                                {% trans "To Date" %}
 
                             </label>
 
@@ -986,7 +989,7 @@ body {
 
                             <label class="cashflow-label">
 
-                                مركز التكلفة
+                                {% trans "Cost Center" %}
 
                             </label>
 
@@ -1007,7 +1010,7 @@ body {
                                         {% endif %}
                                     >
 
-                                        {{ cc.name }}
+                                        {{ cc.name|category_display_name }}
 
                                     </option>
 
@@ -1027,7 +1030,7 @@ body {
                                 class="cashflow-show-btn"
                             >
 
-                                👁 عرض
+                                👁 {% trans "Show" %}
 
                             </button>
 
@@ -1060,7 +1063,7 @@ body {
                         href="?view_mode=summary&date_from={{ date_from|date:'Y-m-d' }}&date_to={{ date_to|date:'Y-m-d' }}{% if selected_cost_center %}&cost_center={{ selected_cost_center }}{% endif %}"
                     >
 
-                        📊 عرض مختصر
+                        📊 {% trans "Summary View" %}
 
                     </a>
 
@@ -1073,7 +1076,7 @@ body {
                         href="?view_mode=detailed&date_from={{ date_from|date:'Y-m-d' }}&date_to={{ date_to|date:'Y-m-d' }}{% if selected_cost_center %}&cost_center={{ selected_cost_center }}{% endif %}"
                     >
 
-                        📋 عرض تفصيلي
+                        📋 {% trans "Detailed View" %}
 
                     </a>
 
@@ -1095,7 +1098,7 @@ body {
 
                                 <td>
 
-                                    رصيد النقدية أول الفترة
+                                    {% trans "Opening Cash Balance" %}
 
                                 </td>
 
@@ -1112,7 +1115,7 @@ body {
 
                                 <td>
 
-                                    صافي التغير في النقدية
+                                    {% trans "Net Change in Cash" %}
 
                                 </td>
 
@@ -1129,7 +1132,7 @@ body {
 
                                 <td>
 
-                                    رصيد النقدية آخر الفترة
+                                    {% trans "Closing Cash Balance" %}
 
                                 </td>
 
@@ -1159,7 +1162,7 @@ body {
 
                         <div class="cashflow-section-title">
 
-                            {{ section.title }}
+                            {{ section.title|category_display_name }}
 
                         </div>
 
@@ -1175,7 +1178,7 @@ body {
 
                                         <td>
 
-                                            {{ r.name }}
+                                            {{ r.name|category_display_name }}
 
                                         </td>
 
@@ -1194,7 +1197,7 @@ body {
 
                                     <td>
 
-                                        إجمالي {{ section.title }}
+                                        {% trans "Total" %} {{ section.title|category_display_name }}
 
                                     </td>
 
@@ -1226,7 +1229,7 @@ body {
 
                                 <td>
 
-                                    صافي التدفقات النقدية
+                                    {% trans "Net Cash Flow" %}
 
                                 </td>
 
@@ -1265,11 +1268,11 @@ $(document).ready(function () {
 
     $('#costCenterSelect').select2({
 
-        dir: "rtl",
+dir: "{% if LANGUAGE_CODE == 'ar' %}rtl{% else %}ltr{% endif %}",
 
-        width: "100%",
+width: "100%",
 
-        placeholder: "— كل المراكز —",
+placeholder: "{% trans 'All Cost Centers' %}",
 
         allowClear: true
 

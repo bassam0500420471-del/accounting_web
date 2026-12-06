@@ -1,8 +1,9 @@
 {% extends "layout/base.html" %}
 {% load i18n %}
-
+{% load product_translation %}
 {% block title %}
-    إعدادات ربط هيئة الزكاة والفوترة الإلكترونية
+    {% trans "ZATCA E-Invoicing Integration Settings" %}
+
 {% endblock %}
 
 {% block content %}
@@ -843,13 +844,15 @@ body {
 
                 <h3>
 
-                    إعدادات ربط هيئة الزكاة والفوترة الإلكترونية
+                    {% trans "ZATCA E-Invoicing Integration Settings" %}
+
 
                 </h3>
 
                 <p>
 
-                    إعدادات الفوترة الإلكترونية والربط مع هيئة الزكاة والضريبة والجمارك
+                        {% trans "Electronic invoicing settings and integration with the Zakat, Tax and Customs Authority" %}
+
 
                 </p>
 
@@ -867,7 +870,8 @@ body {
 
             <div class="zatca-card-header">
 
-                إعدادات الربط الإلكتروني لهيئة الزكاة
+                {% trans "ZATCA Electronic Integration Settings" %}
+
 
             </div>
 
@@ -893,7 +897,7 @@ body {
 
                                 <label>
 
-                                    اسم الشركة
+                                    {% trans "Company Name" %}
 
                                 </label>
 
@@ -904,7 +908,7 @@ body {
                                 <input
                                     type="text"
                                     class="zatca-input"
-                                    value="{{ company.name }}"
+                                    value="{{ company|product_display_name }}"
                                     readonly
                                 >
 
@@ -923,7 +927,7 @@ body {
 
                                 <label for="environment">
 
-                                    بيئة الربط
+                                    {% trans "Integration Environment" %}
 
                                 </label>
 
@@ -944,7 +948,7 @@ body {
                                         {% endif %}
                                     >
 
-                                        البيئة التجريبية (Sandbox)
+                                        {% trans "Sandbox Environment" %}
 
                                     </option>
 
@@ -956,7 +960,7 @@ body {
                                         {% endif %}
                                     >
 
-                                        بيئة المحاكاة (Simulation)
+                                        {% trans "Simulation Environment" %}
 
                                     </option>
 
@@ -968,7 +972,7 @@ body {
                                         {% endif %}
                                     >
 
-                                        بيئة الإنتاج (Production)
+                                        {% trans "Production Environment" %}
 
                                     </option>
 
@@ -989,7 +993,7 @@ body {
 
                                 <label for="otp_code">
 
-                                    رمز التحقق OTP
+                                    {% trans "OTP Verification Code" %}
 
                                 </label>
 
@@ -1002,7 +1006,7 @@ body {
                                     name="otp_code"
                                     id="otp_code"
                                     class="zatca-input"
-                                    placeholder="أدخل رمز التحقق OTP من بوابة فاتورة"
+                                   placeholder="{% trans 'Enter the OTP verification code from the Fatoora portal' %}"
                                 >
 
                             </td>
@@ -1018,7 +1022,7 @@ body {
 
                             <th>
 
-                                تفعيل الربط الإلكتروني
+                                {% trans "Enable Electronic Integration" %}
 
                             </th>
 
@@ -1043,7 +1047,7 @@ body {
                                             for="activeCheck"
                                         >
 
-                                            تفعيل الربط الإلكتروني
+                                            {% trans "Enable Electronic Integration" %}
 
                                         </label>
 
@@ -1068,7 +1072,7 @@ body {
 
                     <div class="zatca-section-title">
 
-                        معلومات ربط هيئة الزكاة
+                        {% trans "ZATCA Integration Information" %}
 
                     </div>
 
@@ -1079,12 +1083,12 @@ body {
                         <!-- =================================================
                              الرقم الضريبي
                         ================================================= -->
-
+{% trans "Not Available" as not_available %}
                         <tr>
 
                             <th>
 
-                                الرقم الضريبي
+                                {% trans "Tax Number" %}
 
                             </th>
 
@@ -1093,7 +1097,7 @@ body {
                                 <input
                                     type="text"
                                     class="zatca-input"
-                                    value="{{ company.info.tax_number|default:'غير متوفر' }}"
+value="{{ company.info.tax_number|default:not_available }}"
                                     readonly
                                 >
 
@@ -1110,7 +1114,7 @@ body {
 
                             <th>
 
-                                Compliance Request ID
+                                {% trans "Compliance Request ID" %}
 
                             </th>
 
@@ -1136,7 +1140,7 @@ body {
 
                             <th>
 
-                                Compliance Binary Security Token
+                                {% trans "Compliance Binary Security Token" %}
 
                             </th>
 
@@ -1161,7 +1165,7 @@ body {
 
                             <th>
 
-                                Production Request ID
+                                {% trans "Production Request ID" %}
 
                             </th>
 
@@ -1187,7 +1191,7 @@ body {
 
                             <th>
 
-                                Production Binary Security Token
+                                {% trans "Production Binary Security Token" %}
 
                             </th>
 
@@ -1212,7 +1216,7 @@ body {
 
                             <th>
 
-                                حالة الربط الحالية
+                                {% trans "Current Integration Status" %}
 
                             </th>
 
@@ -1249,7 +1253,7 @@ body {
 
                             💾
 
-                            حفظ الإعدادات
+                            {% trans "Save Settings" %}
 
                         </button>
 
@@ -1263,7 +1267,7 @@ body {
 
                             🔗
 
-                            بدء التسجيل
+                            {% trans "Start Onboarding" %}
 
                         </button>
 
@@ -1277,7 +1281,7 @@ body {
 
                             🔐
 
-                            تنفيذ Compliance
+                            {% trans "Complete Compliance" %}
 
                         </button>
 
@@ -1291,7 +1295,7 @@ body {
 
                             🚀
 
-                            إصدار Production CSID
+                            {% trans "Issue Production CSID" %}
 
                         </button>
 

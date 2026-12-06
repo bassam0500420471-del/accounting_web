@@ -2,7 +2,8 @@ from django.shortcuts import render
 from django.db.models import Sum, DecimalField
 from django.db.models.functions import Coalesce
 from decimal import Decimal
-
+from django.utils.translation import get_language
+from products.templatetags.product_translation import translate_product_text
 from accounting.models import JournalLine
 from cost_centers.models import CostCenter
 
@@ -21,7 +22,7 @@ def _get_request_company(request):
 
 def income_statement(request):
     company = _get_request_company(request)
-
+    is_english = (get_language() or "ar").lower().startswith("en")
     date_from = request.GET.get("date_from")
     date_to = request.GET.get("date_to")
     cost_center_ids = request.GET.getlist("cost_centers")  # ✅ متعدد
@@ -65,7 +66,7 @@ def income_statement(request):
     revenues_qs = (
         lines
         .filter(account__code__startswith="4")
-        .values("account__code", "account__name")
+        .values("account__code", "account__name", "account__name_en")
         .annotate(
             credit=Coalesce(
                 Sum("credit", output_field=DecimalField(max_digits=18, decimal_places=2)),
@@ -84,7 +85,10 @@ def income_statement(request):
         amount = r["credit"] - r["debit"]
         revenues.append({
             "code": r["account__code"],
-            "name": r["account__name"],
+            "name": (
+    r.get("account__name_en")
+    or translate_product_text(r["account__name"])
+) if is_english else r["account__name"],
             "amount": amount,
         })
         total_revenues += amount
@@ -93,7 +97,7 @@ def income_statement(request):
     expenses_qs = (
         lines
         .filter(account__code__startswith="5")
-        .values("account__code", "account__name")
+        .values("account__code", "account__name", "account__name_en")
         .annotate(
             debit=Coalesce(
                 Sum("debit", output_field=DecimalField(max_digits=18, decimal_places=2)),
@@ -112,7 +116,10 @@ def income_statement(request):
         amount = e["debit"] - e["credit"]
         expenses.append({
             "code": e["account__code"],
-            "name": e["account__name"],
+            "name": (
+    e.get("account__name_en")
+    or translate_product_text(e["account__name"])
+) if is_english else e["account__name"],
             "amount": amount,
         })
         total_expenses += amount

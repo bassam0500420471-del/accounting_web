@@ -415,7 +415,11 @@ path(
     storefront.offers,
     name="offers",
 ),
-
+path(
+    "<slug:store_slug>/compare/<int:product_id>/",
+    storefront.product_compare,
+    name="product_compare",
+),
 path(
     "<slug:store_slug>/products/",
     storefront.products,

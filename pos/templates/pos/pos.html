@@ -286,23 +286,23 @@ main,
    ========================================================= */
 
 .invoice-table .item-name {
-    width: 150px;
-    max-width: 150px;
-    min-width: 150px;
+    width: 25%;
+    min-width: 180px;
+    max-width: 300px;
 }
 
 .invoice-item-name {
     display: block;
-    width: 150px;
-    max-width: 150px;
+    width: 100%;
+    max-width: 300px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     cursor: pointer;
-    text-align: right;
-    direction: rtl;
+    text-align: start;
+    direction: auto;
+    unicode-bidi: plaintext;
 }
-
 
 /* =========================================================
    TOOLTIP
@@ -772,9 +772,9 @@ main,
 
                     <option
                         value="{{ p.id }}"
-                        data-name="{{ p.get_name }}"
+                        data-name="{{ p|product_display_name }}"
                     >
-                        {{ p.get_name }}
+                        {{ p|product_display_name }}
                     </option>
 
                     {% endfor %}
@@ -884,7 +884,7 @@ main,
 <div
     class="col-xl-2 col-lg-3 col-md-4 col-sm-6 col-6 mb-2 product-card"
     data-id="{{ p.id }}"
-    data-name="{{ p.get_name }}"
+    data-name="{{ p|product_display_name }}"
     data-price="{{ p.sale_price }}"
     data-stock="{{ p.current_stock }}"
     data-barcode="{{ p.barcode|default:'' }}"
@@ -913,7 +913,7 @@ data-scale-code="{{ p.scale_code|default:'' }}"
 
 <h6
     class="product-name"
-    data-full-name="{{ p.get_name }}"
+    data-full-name="{{ p|product_display_name }}"
     style="font-size:13px; margin:2px 0;"
 >
     {{ p|product_display_name }}
@@ -1404,7 +1404,7 @@ function createInvoice(
                     value="{{ cust.id }}"
                     data-tax-number="{{ cust.tax_number|default:'' }}"
                 >
-                    {{ cust.name }}
+                    {{ cust|customer_display_name }}
                 </option>
 
                 {% endfor %}
@@ -1529,8 +1529,7 @@ function createInvoice(
                         0.00
                     </span>
 
-                    {% trans "SAR" %}
-
+ر.س
                 </span>
 
                 <span

@@ -1,7 +1,9 @@
-{% extends "layout/base.html" %}
+﻿{% extends "layout/base.html" %}
 {% load humanize %}
+{% load i18n %}
+{% get_current_language as CURRENT_LANGUAGE %}
 
-{% block title %}تقرير ضريبة القيمة المضافة{% endblock %}
+{% block title %}{% trans "تقرير ضريبة القيمة المضافة" %}{% endblock %}
 
 {% block content %}
 
@@ -260,7 +262,7 @@ body {
 
 
 .summary-value {
-    text-align: left;
+    text-align: end;
     font-weight: 800;
 }
 
@@ -307,7 +309,7 @@ body {
 </style>
 
 
-<div class="vat-report-wrapper" dir="rtl">
+<div class="vat-report-wrapper" dir="{% if CURRENT_LANGUAGE == "ar" %}rtl{% else %}ltr{% endif %}">
 
     <div class="vat-report-card">
 
@@ -316,7 +318,7 @@ body {
              ================================================= -->
 
         <h3 class="vat-report-title">
-            🧾 تقرير ضريبة القيمة المضافة
+            🧾 {% trans "تقرير ضريبة القيمة المضافة" %}
         </h3>
 
 
@@ -331,7 +333,7 @@ body {
                 <div class="col-md-4">
 
                     <label class="form-label fw-bold">
-                        من تاريخ
+                        {% trans "من تاريخ" %}
                     </label>
 
                     <input
@@ -348,7 +350,7 @@ body {
                 <div class="col-md-4">
 
                     <label class="form-label fw-bold">
-                        إلى تاريخ
+                        {% trans "إلى تاريخ" %}
                     </label>
 
                     <input
@@ -368,7 +370,7 @@ body {
                         type="submit"
                         class="btn btn-report w-100"
                     >
-                        عرض التقرير
+                        {% trans "عرض التقرير" %}
                     </button>
 
                 </div>
@@ -388,7 +390,7 @@ body {
         <div class="vat-section">
 
             <div class="vat-section-header">
-                (1) المبيعات
+                {% trans "(1) المبيعات" %}
             </div>
 
             <div class="table-responsive">
@@ -400,15 +402,15 @@ body {
                         <tr>
 
                             <th>
-                                البيان
+                                {% trans "البيان" %}
                             </th>
 
                             <th>
-                                قبل الضريبة
+                                {% trans "قبل الضريبة" %}
                             </th>
 
                             <th>
-                                ضريبة القيمة المضافة
+                                {% trans "ضريبة القيمة المضافة" %}
                             </th>
 
                         </tr>
@@ -423,7 +425,7 @@ body {
                         <tr>
 
                             <td>
-                                فواتير المبيعات
+                                {% trans "فواتير المبيعات" %}
                             </td>
 
                             <td>
@@ -456,7 +458,7 @@ body {
                         <tr>
 
                             <td>
-                                فواتير نقاط البيع POS
+                                {% trans "فواتير نقاط البيع POS" %}
                             </td>
 
                             <td>
@@ -475,7 +477,7 @@ body {
                         <tr>
 
                             <td>
-                                مرتجعات المبيعات
+                                {% trans "مرتجعات المبيعات" %}
                             </td>
 
                             <td>
@@ -508,7 +510,7 @@ body {
                         <tr>
 
                             <td>
-                                ضريبة من قيود يومية
+                                {% trans "ضريبة من قيود يومية" %}
                             </td>
 
                             <td>
@@ -534,7 +536,7 @@ body {
                         <tr class="total-row">
 
                             <td>
-                                صافي ضريبة المبيعات
+                                {% trans "صافي ضريبة المبيعات" %}
                             </td>
 
                             <td>
@@ -564,7 +566,7 @@ body {
         <div class="vat-section">
 
             <div class="vat-section-header">
-                (2) المشتريات
+                {% trans "(2) المشتريات" %}
             </div>
 
             <div class="table-responsive">
@@ -575,18 +577,17 @@ body {
 
                         <tr>
 
-                            <th>
-                                البيان
-                            </th>
+<th>
+    {% trans "البيان" %}
+</th>
 
-                            <th>
-                                قبل الضريبة
-                            </th>
+<th>
+    {% trans "قبل الضريبة" %}
+</th>
 
-                            <th>
-                                ضريبة القيمة المضافة
-                            </th>
-
+<th>
+    {% trans "ضريبة القيمة المضافة" %}
+</th>
                         </tr>
 
                     </thead>
@@ -599,7 +600,7 @@ body {
                         <tr>
 
                             <td>
-                                فواتير المشتريات
+                                {% trans "فواتير المشتريات" %}
                             </td>
 
                             <td>
@@ -632,7 +633,7 @@ body {
                         <tr>
 
                             <td>
-                                مرتجعات المشتريات
+                                {% trans "مرتجعات المشتريات" %}
                             </td>
 
                             <td>
@@ -665,7 +666,8 @@ body {
                         <tr>
 
                             <td>
-                                ضريبة من قيود يومية
+                                {% trans "ضريبة من قيود يومية" %}
+
                             </td>
 
                             <td>
@@ -691,7 +693,7 @@ body {
                         <tr class="total-row">
 
                             <td>
-                                صافي ضريبة المشتريات
+                                {% trans "صافي ضريبة المشتريات" %}
                             </td>
 
                             <td>
@@ -721,7 +723,7 @@ body {
         <div class="vat-section">
 
             <div class="vat-section-header">
-                (3) ملخص الفترة
+                {% trans "(3) ملخص الفترة" %}
             </div>
 
             <div class="table-responsive">
@@ -733,7 +735,7 @@ body {
                         <tr class="summary-row">
 
                             <td>
-                                صافي ضريبة الفترة الحالية
+                                {% trans "صافي ضريبة الفترة الحالية" %}
                             </td>
 
                             <td class="summary-value">
@@ -746,7 +748,7 @@ body {
                         <tr class="summary-row">
 
                             <td>
-                                الرصيد المرحل من الفترات السابقة
+                                {% trans "الرصيد المرحل من الفترات السابقة" %}
                             </td>
 
                             <td class="summary-value">

@@ -5,6 +5,7 @@ from decimal import Decimal
 from django.db.models import Sum, DecimalField
 from django.db.models.functions import Coalesce
 from django.shortcuts import render
+from django.utils.translation import gettext_lazy as _
 
 from accounting.models import Account, JournalLine
 from cost_centers.models import CostCenter
@@ -14,14 +15,12 @@ ZERO = Decimal("0.00")
 MONEY_FIELD = DecimalField(max_digits=18, decimal_places=2)
 
 ACCOUNT_TYPES = [
-    ("ASSET", "الأصول"),
-    ("LIABILITY", "الخصوم"),
-    ("EQUITY", "حقوق الملكية"),
-    ("REVENUE", "الإيرادات"),
-    ("EXPENSE", "المصروفات"),
+    ("ASSET", _("Assets")),
+    ("LIABILITY", _("Liabilities")),
+    ("EQUITY", _("Equity")),
+    ("REVENUE", _("Revenue")),
+    ("EXPENSE", _("Expenses")),
 ]
-
-
 def _has_field(model, field_name):
     try:
         model._meta.get_field(field_name)
