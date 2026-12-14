@@ -44,12 +44,12 @@ CERTIFICATE_TEMPLATE_OID = ObjectIdentifier(
 
 def generate_private_key():
     """
-    إنشاء مفتاح خاص ECC باستخدام secp256k1
+    إنشاء مفتاح خاص ECC باستخدام secp256r1 (P-256)
     وفق متطلبات ZATCA.
     """
 
     return ec.generate_private_key(
-        ec.SECP256K1()
+        ec.SECP256R1()
     )
 # =========================================================
 # إنشاء DER PrintableString
@@ -544,18 +544,29 @@ def generate_and_save_zatca_files(
         "private_key.pem",
     )
 
+
+    private_key = None
+
+    # محاولة تحميل المفتاح الموجود والتحقق من نوع المنحنى
     if os.path.exists(private_key_path):
+        try:
+            with open(private_key_path, "rb") as key_file:
+                existing_key = serialization.load_pem_private_key(
+                    key_file.read(),
+                    password=None,
+                )
 
-        # استخدام المفتاح الموجود دون استبداله
-        with open(private_key_path, "rb") as key_file:
-            private_key = serialization.load_pem_private_key(
-                key_file.read(),
-                password=None,
-            )
+            if (
+                isinstance(existing_key, ec.EllipticCurvePrivateKey)
+                and isinstance(existing_key.curve, ec.SECP256R1)
+            ):
+                private_key = existing_key
 
-    else:
+        except Exception:
+            private_key = None
 
-        # إنشاء مفتاح جديد عند عدم وجوده
+    # إنشاء مفتاح جديد إذا كان المفتاح غير موجود أو غير متوافق
+    if private_key is None:
         private_key = generate_private_key()
 
         save_private_key(
@@ -563,11 +574,11 @@ def generate_and_save_zatca_files(
             private_key_path,
         )
 
-        # تقييد صلاحيات قراءة المفتاح
         os.chmod(
             private_key_path,
             0o600,
         )
+
     # =====================================================
     # إنشاء CSR
     # =====================================================
