@@ -4,7 +4,7 @@ import uuid
 from django.conf import settings
 
 from zatca.models import ZatcaSettings
-from company.models import Company, CompanyInfo
+from company.models import Company
 
 from .api_client import ZatcaAPI
 from .csr_generator import generate_and_save_zatca_files
@@ -13,14 +13,6 @@ from .key_manager import generate_public_key
 def start_onboarding(company, force_regenerate=False):
 
 
-    try:
-        company_info = CompanyInfo.objects.get(
-            company=company
-        )
-    except CompanyInfo.DoesNotExist:
-        raise Exception(
-            "ط¨ظٹط§ظ†ط§طھ ط§ظ„ط´ط±ظƒط© ط؛ظٹط± ظ…ظˆط¬ظˆط¯ط©."
-        )
 
     zatca_settings, created = (
         ZatcaSettings.objects.get_or_create(
@@ -84,7 +76,19 @@ def start_onboarding(company, force_regenerate=False):
             "رقم السجل التجاري غير موجود في بيانات الشركة."
         )
 
-    industry = "Contracting" if company.id == 3 else "Trading"
+
+    company_name_lower = (
+        company.name or ""
+    ).lower()
+
+    if (
+        "مقاولات" in company_name_lower
+        or "contracting" in company_name_lower
+    ):
+        industry = "Contracting"
+    else:
+        industry = "Trading"
+
     if zatca_settings.device_uuid:
         device_uuid = (
             zatca_settings.device_uuid
