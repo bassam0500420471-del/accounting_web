@@ -534,26 +534,39 @@ def generate_and_save_zatca_files(
         exist_ok=True,
     )
 
-    # =====================================================
-    # تحميل المفتاح الخاص الحالي دون إنشاء مفتاح جديد
-    # =====================================================
 
-    if not os.path.exists(
-        os.path.join(zatca_path, "private_key.pem")
-    ):
-        raise FileNotFoundError(
-            "ملف المفتاح الخاص غير موجود، تم إيقاف إنشاء CSR."
-        )
+    # =====================================================
+    # إنشاء المفتاح الخاص أو تحميل المفتاح الموجود
+    # =====================================================
 
     private_key_path = os.path.join(
         zatca_path,
         "private_key.pem",
     )
 
-    with open(private_key_path, "rb") as key_file:
-        private_key = serialization.load_pem_private_key(
-            key_file.read(),
-            password=None,
+    if os.path.exists(private_key_path):
+
+        # استخدام المفتاح الموجود دون استبداله
+        with open(private_key_path, "rb") as key_file:
+            private_key = serialization.load_pem_private_key(
+                key_file.read(),
+                password=None,
+            )
+
+    else:
+
+        # إنشاء مفتاح جديد عند عدم وجوده
+        private_key = generate_private_key()
+
+        save_private_key(
+            private_key,
+            private_key_path,
+        )
+
+        # تقييد صلاحيات قراءة المفتاح
+        os.chmod(
+            private_key_path,
+            0o600,
         )
     # =====================================================
     # إنشاء CSR
