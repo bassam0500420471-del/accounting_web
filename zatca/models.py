@@ -198,5 +198,141 @@ class ZatcaSettings(models.Model):
         verbose_name="آخر تحديث",
     )
 
+class ZatcaEnvironmentSettings(models.Model):
+
+    ENVIRONMENT_CHOICES = [
+        ("sandbox", "Sandbox"),
+        ("simulation", "Simulation"),
+        ("production", "Production"),
+    ]
+
+    STATUS_CHOICES = [
+        ("draft", "Draft"),
+        ("csr_created", "CSR Created"),
+        ("compliance", "Compliance"),
+        ("active", "Active"),
+        ("failed", "Failed"),
+    ]
+
+    company = models.ForeignKey(
+        Company,
+        on_delete=models.CASCADE,
+        related_name="zatca_environments",
+    )
+
+    environment = models.CharField(
+        max_length=20,
+        choices=ENVIRONMENT_CHOICES,
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="draft",
+    )
+
+    is_enabled = models.BooleanField(default=False)
+
+    device_uuid = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True,
+    )
+
+    compliance_request_id = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True,
+    )
+
+    binary_security_token = models.TextField(
+        blank=True,
+        null=True,
+    )
+
+    secret = models.TextField(
+        blank=True,
+        null=True,
+    )
+
+    compliance_binary_security_token = models.TextField(
+        blank=True,
+        null=True,
+    )
+
+    compliance_secret = models.TextField(
+        blank=True,
+        null=True,
+    )
+
+    production_request_id = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True,
+    )
+
+    production_binary_security_token = models.TextField(
+        blank=True,
+        null=True,
+    )
+
+    production_secret = models.TextField(
+        blank=True,
+        null=True,
+    )
+
+    certificate = models.TextField(
+        blank=True,
+        null=True,
+    )
+
+    private_key = models.TextField(
+        blank=True,
+        null=True,
+    )
+
+    public_key = models.TextField(
+        blank=True,
+        null=True,
+    )
+
+    csr = models.TextField(
+        blank=True,
+        null=True,
+    )
+
+    private_key_path = models.CharField(
+        max_length=500,
+        blank=True,
+        null=True,
+    )
+
+    public_key_path = models.CharField(
+        max_length=500,
+        blank=True,
+        null=True,
+    )
+
+    csr_path = models.CharField(
+        max_length=500,
+        blank=True,
+        null=True,
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["company", "environment"],
+                name="unique_zatca_company_environment",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.company.name} - {self.environment}"
+
     def __str__(self):
         return f"{self.company.name} - {self.environment}"

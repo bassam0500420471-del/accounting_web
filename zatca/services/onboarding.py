@@ -1,47 +1,176 @@
-﻿import os
+﻿
+import os
 import uuid
 
 from django.conf import settings
+from django.db import transaction
 
-from zatca.models import ZatcaSettings
-from company.models import Company
+from cryptography import x509
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec
 
-from .api_client import ZatcaAPI
+from zatca.models import (
+    ZatcaSettings,
+    ZatcaEnvironmentSettings,
+)
+
 from .csr_generator import generate_and_save_zatca_files
-from .key_manager import generate_public_key
+
+from .key_manager import (
+    generate_public_key,
+    verify_existing_zatca_files,
+)
+
 
 def start_onboarding(company, force_regenerate=False):
 
+    # =====================================================
+    # منع إعادة إنشاء المفاتيح
+    # =====================================================
 
+    if force_regenerate:
+        raise ValueError(
+            "إعادة إنشاء مفاتيح ZATCA معطلة لحماية "
+            "المفاتيح والشهادات الموجودة."
+        )
 
-    zatca_settings, created = (
+    # =====================================================
+    # قراءة البيئة المختارة
+    # =====================================================
+
+    legacy_settings, created = (
         ZatcaSettings.objects.get_or_create(
             company=company
         )
     )
 
-    if zatca_settings.csr and not force_regenerate:
+    environment = legacy_settings.environment
+
+    environment_paths = {
+        "sandbox": "",
+        "simulation": "simulation",
+        "production": "production",
+    }
+
+    if environment not in environment_paths:
+        raise ValueError("بيئة ZATCA غير صحيحة.")
+
+    zatca_settings, created = (
+        ZatcaEnvironmentSettings.objects.get_or_create(
+            company=company,
+            environment=environment,
+        )
+    )
+
+    # =====================================================
+    # تحديد مسارات الملفات
+    # =====================================================
+
+    environment_folder = environment_paths[environment]
+
+    zatca_folder = os.path.join(
+        settings.MEDIA_ROOT,
+        "zatca",
+        f"company_{company.id}",
+        environment_folder,
+    )
+
+    private_key_path = os.path.join(
+        zatca_folder,
+        "private_key.pem",
+    )
+
+    csr_path = os.path.join(
+        zatca_folder,
+        "csr.pem",
+    )
+
+    public_key_path = os.path.join(
+        zatca_folder,
+        "public_key.pem",
+    )
+
+    existing_files = [
+        private_key_path,
+        csr_path,
+        public_key_path,
+    ]
+
+    files_exist = [
+        os.path.isfile(path)
+        for path in existing_files
+    ]
+
+    # =====================================================
+    # حماية الملفات الموجودة وإعادة استخدامها
+    # =====================================================
+
+    if any(files_exist):
+
+        if not all(files_exist):
+            raise FileExistsError(
+                "ملفات ZATCA غير مكتملة. "
+                "تم إيقاف العملية لحماية الملفات الموجودة."
+            )
+
+        if not zatca_settings.csr:
+            raise ValueError(
+                "ملفات CSR موجودة لكن سجل قاعدة البيانات "
+                "لا يحتوي على CSR."
+            )
+
+        if not zatca_settings.private_key:
+            raise ValueError(
+                "ملف المفتاح الخاص موجود لكن قاعدة البيانات "
+                "لا تحتوي على المفتاح."
+            )
+
+        if not zatca_settings.public_key:
+            raise ValueError(
+                "ملف المفتاح العام موجود لكن قاعدة البيانات "
+                "لا تحتوي على المفتاح."
+            )
 
         if not zatca_settings.device_uuid:
-            zatca_settings.device_uuid = str(
-                uuid.uuid4()
+            raise ValueError(
+                "معرف الجهاز غير موجود في سجل البيئة."
             )
 
-            zatca_settings.save(
-                update_fields=[
-                    "device_uuid",
-                    "updated_at",
-                ]
-            )
+        verify_existing_zatca_files(
+            zatca_settings=zatca_settings,
+            private_key_path=private_key_path,
+            csr_path=csr_path,
+            public_key_path=public_key_path,
+        )
 
         return zatca_settings
+
+    # =====================================================
+    # منع إنشاء ملفات جديدة إذا كانت بيانات قديمة موجودة
+    # =====================================================
+
+    if (
+        zatca_settings.csr
+        or zatca_settings.private_key
+        or zatca_settings.public_key
+        or zatca_settings.device_uuid
+    ):
+        raise FileNotFoundError(
+            "سجل ZATCA يحتوي على بيانات أو مفاتيح "
+            "لكن الملفات غير موجودة على القرص. "
+            "تم إيقاف العملية لحماية البيانات."
+        )
+
+    # =====================================================
+    # التحقق من بيانات الشركة
+    # =====================================================
 
     tax_number = (
         company.vat_no or ""
     ).strip()
 
     if not tax_number:
-        raise Exception(
+        raise ValueError(
             "الرقم الضريبي غير موجود في بيانات الشركة."
         )
 
@@ -50,7 +179,7 @@ def start_onboarding(company, force_regenerate=False):
     ).strip()
 
     if not company_name:
-        raise Exception(
+        raise ValueError(
             "اسم الشركة غير موجود في بيانات الشركة."
         )
 
@@ -63,7 +192,7 @@ def start_onboarding(company, force_regenerate=False):
     ).strip()
 
     if not location:
-        raise Exception(
+        raise ValueError(
             "مدينة الشركة أو عنوانها الوطني غير موجود."
         )
 
@@ -72,14 +201,11 @@ def start_onboarding(company, force_regenerate=False):
     ).strip()
 
     if not commercial_number:
-        raise Exception(
+        raise ValueError(
             "رقم السجل التجاري غير موجود في بيانات الشركة."
         )
 
-
-    company_name_lower = (
-        company.name or ""
-    ).lower()
+    company_name_lower = company_name.lower()
 
     if (
         "مقاولات" in company_name_lower
@@ -89,387 +215,246 @@ def start_onboarding(company, force_regenerate=False):
     else:
         industry = "Trading"
 
-    if zatca_settings.device_uuid:
-        device_uuid = (
-            zatca_settings.device_uuid
-        )
-    else:
-        device_uuid = str(
-            uuid.uuid4()
-        )
+    # =====================================================
+    # إنشاء معرف الجهاز دون حفظه مبكراً
+    # =====================================================
 
-        zatca_settings.device_uuid = (
-            device_uuid
-        )
-
-        zatca_settings.save(
-            update_fields=[
-                "device_uuid",
-                "updated_at",
-            ]
-        )
+    device_uuid = str(uuid.uuid4())
 
     egs_serial_number = (
         f"1-ERP|2-Django|3-{device_uuid}"
     )
+
     certificate_template = {
         "sandbox": "TSTZATCA-Code-Signing",
         "simulation": "PREZATCA-Code-Signing",
         "production": "ZATCA-Code-Signing",
-    }.get(zatca_settings.environment)
+    }.get(environment)
 
     if not certificate_template:
-        raise Exception("بيئة ZATCA غير صحيحة.")
-    files = generate_and_save_zatca_files(
-        company_id=company.id,
-        company_name=company_name,
-        common_name=f"ERP-Django-{device_uuid}",
-        vat_number=tax_number,
-        commercial_number=commercial_number,
-        media_root=settings.MEDIA_ROOT,
-        organization_unit=organization_unit,
-        country="SA",
-        invoice_type="1100",
-        location=location,
-        industry=industry,
-        egs_serial_number=egs_serial_number,
-        certificate_template=certificate_template,
-    )
+        raise ValueError("بيئة ZATCA غير صحيحة.")
 
-    private_key_path = files[
-        "private_key_path"
-    ]
+    # =====================================================
+    # تتبع الملفات الجديدة لهذه المحاولة فقط
+    # =====================================================
 
-    csr_path = files[
-        "csr_path"
-    ]
+    created_paths = []
 
-    public_key_path = os.path.join(
-        os.path.dirname(
-            private_key_path
-        ),
-        "public_key.pem",
-    )
+    try:
 
-    generate_public_key(
-        private_key_path,
-        public_key_path,
-    )
+        # =================================================
+        # إنشاء المفتاح الخاص وCSR
+        # =================================================
 
-    with open(
-        private_key_path,
-        "r",
-        encoding="utf-8",
-    ) as f:
-        private_key_content = f.read()
+        files = generate_and_save_zatca_files(
+            company_id=company.id,
+            company_name=company_name,
+            common_name=f"ERP-Django-{device_uuid}",
+            vat_number=tax_number,
+            commercial_number=commercial_number,
+            media_root=settings.MEDIA_ROOT,
+            organization_unit=organization_unit,
+            country="SA",
+            invoice_type="1100",
+            location=location,
+            industry=industry,
+            egs_serial_number=egs_serial_number,
+            certificate_template=certificate_template,
+            environment=environment,
+        )
 
-    with open(
-        csr_path,
-        "r",
-        encoding="utf-8",
-    ) as f:
-        csr_content = f.read()
+        private_key_path = files["private_key_path"]
+        csr_path = files["csr_path"]
 
-    with open(
-        public_key_path,
-        "r",
-        encoding="utf-8",
-    ) as f:
-        public_key_content = f.read()
+        created_paths.extend([
+            private_key_path,
+            csr_path,
+        ])
 
-    zatca_settings.device_uuid = (
-        device_uuid
-    )
+        # =================================================
+        # إنشاء المفتاح العام
+        # =================================================
 
-    zatca_settings.status = (
-        "csr_created"
-    )
+        public_key_path = os.path.join(
+            os.path.dirname(private_key_path),
+            "public_key.pem",
+        )
 
-    zatca_settings.private_key = (
-        private_key_content
-    )
+        generate_public_key(
+            private_key_path,
+            public_key_path,
+        )
 
-    zatca_settings.csr = (
-        csr_content
-    )
+        created_paths.append(public_key_path)
 
-    zatca_settings.public_key = (
-        public_key_content
-    )
+        # =================================================
+        # قراءة الملفات الجديدة
+        # =================================================
 
-    zatca_settings.private_key_path = (
-        private_key_path
-    )
+        with open(
+            private_key_path,
+            "r",
+            encoding="utf-8",
+        ) as f:
+            private_key_content = f.read()
 
-    zatca_settings.csr_path = (
-        csr_path
-    )
+        with open(
+            csr_path,
+            "r",
+            encoding="utf-8",
+        ) as f:
+            csr_content = f.read()
 
-    zatca_settings.public_key_path = (
-        public_key_path
-    )
+        with open(
+            public_key_path,
+            "r",
+            encoding="utf-8",
+        ) as f:
+            public_key_content = f.read()
 
-    zatca_settings.is_enabled = False
+        # =================================================
+        # التحقق من المفتاح الخاص
+        # =================================================
 
-    zatca_settings.save()
+        private_key = serialization.load_pem_private_key(
+            private_key_content.encode("utf-8"),
+            password=None,
+        )
 
-    return zatca_settings
+        if not isinstance(
+            private_key,
+            ec.EllipticCurvePrivateKey,
+        ):
+            raise ValueError(
+                "المفتاح الخاص ليس من نوع ECC."
+            )
+
+        if not isinstance(
+            private_key.curve,
+            ec.SECP256K1,
+        ):
+            raise ValueError(
+                "المفتاح الخاص لا يستخدم منحنى secp256k1."
+            )
+
+        # =================================================
+        # التحقق من توقيع CSR وتطابق المفتاح
+        # =================================================
+
+        csr = x509.load_pem_x509_csr(
+            csr_content.encode("utf-8")
+        )
+
+        derived_public_bytes = (
+            private_key.public_key().public_bytes(
+                encoding=serialization.Encoding.DER,
+                format=serialization.PublicFormat.SubjectPublicKeyInfo,
+            )
+        )
+
+        csr_public_bytes = (
+            csr.public_key().public_bytes(
+                encoding=serialization.Encoding.DER,
+                format=serialization.PublicFormat.SubjectPublicKeyInfo,
+            )
+        )
+
+        if derived_public_bytes != csr_public_bytes:
+            raise ValueError(
+                "المفتاح الموجود داخل CSR لا يطابق المفتاح الخاص."
+            )
+
+        try:
+            csr.public_key().verify(
+                csr.signature,
+                csr.tbs_certrequest_bytes,
+                ec.ECDSA(csr.signature_hash_algorithm),
+            )
+        except Exception as exc:
+            raise ValueError(
+                "توقيع CSR غير صالح."
+            ) from exc
+
+        # =================================================
+        # التحقق من المفتاح العام المحفوظ
+        # =================================================
+
+        stored_public_key = serialization.load_pem_public_key(
+            public_key_content.encode("utf-8")
+        )
+
+        stored_public_bytes = (
+            stored_public_key.public_bytes(
+                encoding=serialization.Encoding.DER,
+                format=serialization.PublicFormat.SubjectPublicKeyInfo,
+            )
+        )
+
+        if derived_public_bytes != stored_public_bytes:
+            raise ValueError(
+                "المفتاح العام لا يطابق المفتاح الخاص."
+            )
+
+        # =================================================
+        # حفظ قاعدة البيانات داخل معاملة
+        # =================================================
+
+        with transaction.atomic():
+
+            zatca_settings.device_uuid = device_uuid
+
+            zatca_settings.status = "csr_created"
+
+            zatca_settings.private_key = private_key_content
+            zatca_settings.csr = csr_content
+            zatca_settings.public_key = public_key_content
+
+            zatca_settings.private_key_path = private_key_path
+            zatca_settings.csr_path = csr_path
+            zatca_settings.public_key_path = public_key_path
+
+            zatca_settings.is_enabled = False
+
+            zatca_settings.save()
+
+        return zatca_settings
+
+    except Exception:
+
+        # =================================================
+        # حذف الملفات التي أنشأتها هذه المحاولة فقط
+        # =================================================
+
+        for path in reversed(created_paths):
+
+            try:
+                if os.path.isfile(path):
+                    os.remove(path)
+
+            except OSError:
+                pass
+
+        raise
+
+
+# =========================================================
+# إيقاف الاتصال بالهيئة مؤقتاً
+# =========================================================
 
 def complete_compliance(
     zatca_settings,
     otp,
-    ):
-
-    """
-    ط¥ط±ط³ط§ظ„ CSR ط¥ظ„ظ‰ ZATCA ظ„ظ„ط­طµظˆظ„ ط¹ظ„ظ‰ Compliance CSID.
-    """
-
-    if not zatca_settings:
-        raise Exception(
-            "ط¥ط¹ط¯ط§ط¯ط§طھ ZATCA ط؛ظٹط± ظ…ظˆط¬ظˆط¯ط©."
-        )
-
-    if not zatca_settings.csr:
-        raise Exception(
-            "CSR غير موجود."
-        )
-
-    if not otp:
-        raise Exception(
-            "OTP غير موجود."
-        )
-
-    api = ZatcaAPI(
-        zatca_settings.environment
+):
+    raise RuntimeError(
+        "الاتصال بالهيئة متوقف مؤقتاً. "
+        "المتاح حالياً هو إنشاء ملفات CSR محلياً فقط."
     )
-
-    result = api.request_compliance_csid(
-        csr=zatca_settings.csr,
-        otp=otp,
-    )
-
-    status_code = result.get(
-        "status_code"
-    )
-
-    response_data = result.get(
-        "response"
-    )
-
-    raw_response = result.get(
-        "raw_response"
-    )
-    if status_code != 200:
-        response_headers = result.get(
-            "response_headers",
-            {}
-        )
-
-        raise Exception(
-            f"فشل طلب Compliance من ZATCA "
-            f"(HTTP {status_code}): "
-            f"{response_data} "
-            f"| Raw Response: {raw_response} "
-            f"| Headers: {response_headers}"
-        )
-    if not isinstance(
-        response_data,
-        dict,
-    ):
-        raise Exception(
-            "ط§ط³طھط¬ط§ط¨ط© ZATCA ط؛ظٹط± طµط­ظٹط­ط©."
-        )
-
-    request_id = response_data.get(
-        "requestID"
-    )
-
-    binary_security_token = (
-        response_data.get(
-            "binarySecurityToken"
-        )
-    )
-
-    secret = response_data.get(
-        "secret"
-    )
-
-    disposition_message = (
-        response_data.get(
-            "dispositionMessage"
-        )
-    )
-
-    if not request_id:
-        raise Exception(
-            "ط§ط³طھط¬ط§ط¨ط© ZATCA ظ„ط§ طھط­طھظˆظٹ ط¹ظ„ظ‰ requestID."
-        )
-
-    if not binary_security_token:
-        raise Exception(
-            "ط§ط³طھط¬ط§ط¨ط© ZATCA ظ„ط§ طھط­طھظˆظٹ ط¹ظ„ظ‰ binarySecurityToken."
-        )
-
-    if not secret:
-        raise Exception(
-            "ط§ط³طھط¬ط§ط¨ط© ZATCA ظ„ط§ طھط­طھظˆظٹ ط¹ظ„ظ‰ secret."
-        )
-
-    zatca_settings.compliance_request_id = (
-        request_id
-    )
-
-    zatca_settings.compliance_binary_security_token = (
-        binary_security_token
-    )
-
-    zatca_settings.compliance_secret = (
-        secret
-    )
-
-    zatca_settings.binary_security_token = (
-        binary_security_token
-    )
-
-    zatca_settings.secret = (
-        secret
-    )
-
-    zatca_settings.status = (
-        "compliance"
-    )
-
-    zatca_settings.is_enabled = False
-
-    zatca_settings.save()
-
-    return {
-        "request_id": request_id,
-        "binary_security_token": (
-            binary_security_token
-        ),
-        "secret": secret,
-        "disposition_message": (
-            disposition_message
-        ),
-        "status": zatca_settings.status,
-    }
 
 
 def complete_production_csid(
     zatca_settings,
 ):
-
-    """
-    طلب Production CSID بعد نجاح Compliance.
-    """
-
-    if not zatca_settings:
-        raise Exception(
-            "إعدادات ZATCA غير موجودة."
-        )
-
-    if zatca_settings.environment != "production":
-        raise Exception(
-            "لا يمكن إصدار Production CSID إلا بعد اختيار بيئة الإنتاج."
-        )
-
-    if zatca_settings.status != "compliance":
-        raise Exception(
-            "يجب إكمال مرحلة Compliance بنجاح أولاً."
-        )
-
-    if not zatca_settings.compliance_binary_security_token:
-        raise Exception(
-            "Compliance CSID غير موجود."
-        )
-
-    if not zatca_settings.csr:
-        raise Exception(
-            "CSR غير موجود."
-        )
-
-    api = ZatcaAPI(
-        zatca_settings.environment
+    raise RuntimeError(
+        "الاتصال بالهيئة متوقف مؤقتاً. "
+        "المتاح حالياً هو إنشاء ملفات CSR محلياً فقط."
     )
-
-    result = api.request_production_csid(
-        current_csid=(
-            zatca_settings.compliance_binary_security_token
-        ),
-        csr=zatca_settings.csr,
-    )
-
-    status_code = result.get(
-        "status_code"
-    )
-
-    response_data = result.get(
-        "response"
-    )
-
-    if status_code != 200:
-        raise Exception(
-            f"فشل طلب Production CSID من ZATCA "
-            f"(HTTP {status_code}): "
-            f"{response_data}"
-        )
-
-    if not isinstance(response_data, dict):
-        raise Exception(
-            "استجابة Production CSID غير صحيحة."
-        )
-
-    production_request_id = response_data.get(
-        "requestID"
-    )
-
-    production_security_token = response_data.get(
-        "binarySecurityToken"
-    )
-
-    production_secret = response_data.get(
-        "secret"
-    )
-
-    disposition_message = response_data.get(
-        "dispositionMessage"
-    )
-
-    if not production_request_id:
-        raise Exception(
-            "استجابة ZATCA لا تحتوي على Production requestID."
-        )
-
-    if not production_security_token:
-        raise Exception(
-            "استجابة ZATCA لا تحتوي على Production CSID."
-        )
-
-    if not production_secret:
-        raise Exception(
-            "استجابة ZATCA لا تحتوي على Production Secret."
-        )
-
-    zatca_settings.production_request_id = (
-        production_request_id
-    )
-
-    zatca_settings.production_binary_security_token = (
-        production_security_token
-    )
-
-    zatca_settings.production_secret = (
-        production_secret
-    )
-
-    zatca_settings.status = "active"
-    zatca_settings.is_enabled = True
-
-    zatca_settings.save()
-
-    return {
-        "request_id": production_request_id,
-        "disposition_message": disposition_message,
-        "status": zatca_settings.status,
-    }

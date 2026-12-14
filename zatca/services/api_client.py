@@ -1,3 +1,4 @@
+
 import base64
 
 import requests
@@ -9,33 +10,31 @@ class ZatcaAPI:
 
         self.environment = environment
 
-        if environment == "sandbox":
-            self.base_url = (
+        environments = {
+            "sandbox": (
                 "https://gw-fatoora.zatca.gov.sa/"
                 "e-invoicing/developer-portal"
-            )
-
-        elif environment == "simulation":
-            self.base_url = (
+            ),
+            "simulation": (
                 "https://gw-fatoora.zatca.gov.sa/"
                 "e-invoicing/simulation"
-            )
-
-        elif environment == "production":
-            self.base_url = (
+            ),
+            "production": (
                 "https://gw-fatoora.zatca.gov.sa/"
                 "e-invoicing/core"
+            ),
+        }
+
+        if environment not in environments:
+            raise ValueError(
+                "بيئة ZATCA غير صحيحة."
             )
 
-        else:
-            raise ValueError(
-                "Unknown ZATCA environment"
-            )
+        self.base_url = environments[environment]
 
     # =====================================================
     # الطلب العام
     # =====================================================
-
 
     def request(
         self,
@@ -45,92 +44,48 @@ class ZatcaAPI:
         data=None,
     ):
 
-        if headers is None:
-            headers = {}
+        headers = dict(headers or {})
 
-
-        url = self.base_url + endpoint
-
-        # ===== ZATCA REQUEST DEBUG =====
-        print("\n========== ZATCA REQUEST DEBUG ==========")
-        print("METHOD:", method)
-        print("FULL URL:", url)
-
-        safe_headers = {
-            key: (
-                "***REDACTED***"
-                if key.lower() in [
-                    "otp",
-                    "authorization",
-                    "password",
-                    "secret",
-                    "token",
-                ]
-                else value
-            )
-            for key, value in headers.items()
-        }
-
-        print("REQUEST HEADERS:", safe_headers)
-
-        if isinstance(data, dict) and "csr" in data:
-            csr_value = str(data["csr"])
-
-            print("CSR LENGTH:", len(csr_value))
-            print("CSR FIRST 50:", repr(csr_value[:50]))
-            print("CSR LAST 20:", repr(csr_value[-20:]))
-            print("CSR HAS NEWLINE:", "\n" in csr_value)
-            print("CSR HAS LEADING SPACE:", csr_value.startswith(" "))
-            print("CSR HAS TRAILING SPACE:", csr_value.endswith(" "))
-            print("CSR HAS INTERNAL SPACES:", " " in csr_value.strip())
-
-        print("========== END REQUEST DEBUG ==========\n")
+        url = (
+            self.base_url.rstrip("/")
+            + "/"
+            + endpoint.lstrip("/")
+        )
 
         response = requests.request(
-            method,
-            url,
+            method=method,
+            url=url,
             headers=headers,
             json=data,
             timeout=30,
+            allow_redirects=False,
         )
-        print("ZATCA HTTP STATUS:", response.status_code)
-        print("ZATCA FINAL URL:", response.url)
-        print("ZATCA REDIRECT COUNT:", len(response.history))
-        print(
-            "ZATCA REDIRECTS:",
-            [
-                (r.status_code, r.url)
-                for r in response.history
-            ]
-        )
-        raw_response = response.text
 
         try:
             response_data = response.json()
         except ValueError:
-            response_data = raw_response
+            response_data = None
+
+        safe_response_headers = {
+            key: value
+            for key, value in response.headers.items()
+            if key.lower() in [
+                "content-type",
+                "request-id",
+                "correlation-id",
+                "x-correlation-id",
+                "x-request-id",
+            ]
+        }
 
         return {
             "status_code": response.status_code,
             "response": response_data,
-            "raw_response": raw_response,
-            "response_headers": {
-                key: value
-                for key, value in response.headers.items()
-                if key.lower() in [
-                    "content-type",
-                    "request-id",
-                    "correlation-id",
-                    "x-correlation-id",
-                    "x-request-id",
-                    "www-authenticate",
-                ]
-            },
+            "response_headers": safe_response_headers,
         }
 
     # =====================================================
     # Compliance CSID
-    #
     # POST /compliance
     # =====================================================
 
@@ -142,15 +97,13 @@ class ZatcaAPI:
 
         if not csr:
             raise ValueError(
-                "CSR غير موجود."
+                "ملف CSR غير موجود."
             )
 
         if not otp:
             raise ValueError(
-                "OTP غير موجود."
+                "رمز OTP غير موجود."
             )
-
-        endpoint = "/compliance"
 
         csr = str(csr).strip()
 
@@ -171,17 +124,14 @@ class ZatcaAPI:
 
         return self.request(
             method="POST",
-            endpoint=endpoint,
+            endpoint="/compliance",
             headers=headers,
             data=data,
         )
 
     # =====================================================
     # Production CSID
-    #
-    # POST /production/csid
-    #
-    # يحتاج Compliance CSID صالح
+    # POST /production/csids
     # =====================================================
 
     def request_production_csid(
@@ -197,10 +147,8 @@ class ZatcaAPI:
 
         if not csr:
             raise ValueError(
-                "CSR غير موجود."
+                "ملف CSR غير موجود."
             )
-
-        endpoint = "/production/csids"
 
         csr = str(csr).strip()
 
@@ -223,7 +171,7 @@ class ZatcaAPI:
 
         return self.request(
             method="POST",
-            endpoint=endpoint,
+            endpoint="/production/csids",
             headers=headers,
             data=data,
         )

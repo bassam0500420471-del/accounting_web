@@ -1,13 +1,14 @@
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
-from zatca.models import ZatcaSettings
-from zatca.services.onboarding import (
-    start_onboarding,
-    complete_compliance,
-    complete_production_csid,
+from zatca.models import (
+    ZatcaSettings,
+    ZatcaEnvironmentSettings,
 )
+
+from zatca.services.onboarding import start_onboarding
 
 
 @login_required
@@ -15,13 +16,38 @@ def settings_view(request):
 
     company = request.company
 
-    zatca_settings, created = ZatcaSettings.objects.get_or_create(
-        company=company
+    # الإعدادات العامة التي تحدد البيئة المختارة
+    legacy_settings, created = (
+        ZatcaSettings.objects.get_or_create(
+            company=company
+        )
+    )
+
+    # سجل بيانات البيئة المختارة بشكل مستقل
+    zatca_settings, created = (
+        ZatcaEnvironmentSettings.objects.get_or_create(
+            company=company,
+            environment=legacy_settings.environment,
+        )
     )
 
     if request.method == "POST":
 
         action = request.POST.get("action")
+
+        # منع الاتصال بالهيئة مؤقتاً
+        # المسموح حالياً هو إنشاء ملفات CSR محلياً فقط
+        if action in {
+            "complete_compliance",
+            "complete_production",
+        }:
+            messages.error(
+                request,
+                "الاتصال بالهيئة وإصدار الشهادات متوقف مؤقتاً. "
+                "المتاح حالياً هو إنشاء ملفات CSR محلياً فقط."
+            )
+
+            return redirect("zatca:settings")
 
         # =========================================================
         # حفظ إعدادات ZATCA
@@ -42,49 +68,47 @@ def settings_view(request):
                     "بيئة العمل غير صحيحة."
                 )
 
-            elif (
-                zatca_settings.csr
-                and environment != zatca_settings.environment
-            ):
-
-                messages.error(
-                    request,
-                    "لا يمكن تغيير بيئة ZATCA بعد إنشاء CSR. يجب إكمال التسجيل باستخدام البيئة الحالية."
-                )
-
             else:
 
-                zatca_settings.environment = environment
+                # حفظ البيئة المختارة في الإعدادات العامة
+                legacy_settings.environment = environment
+                legacy_settings.save(
+                    update_fields=["environment", "updated_at"]
+                )
 
+                # الحصول على سجل البيئة المختارة
+                zatca_settings, created = (
+                    ZatcaEnvironmentSettings.objects.get_or_create(
+                        company=company,
+                        environment=environment,
+                    )
+                )
+
+                # منع تفعيل الربط مؤقتاً في جميع البيئات
                 requested_active = (
                     request.POST.get("is_active") == "on"
                 )
 
-                activation_rejected = (
-                    requested_active
-                    and zatca_settings.status != "active"
+                zatca_settings.is_enabled = False
+
+                zatca_settings.save(
+                    update_fields=["is_enabled", "updated_at"]
                 )
 
-                if activation_rejected:
-                    zatca_settings.is_enabled = False
-                else:
-                    zatca_settings.is_enabled = requested_active
-
-                zatca_settings.save()
-
-                if activation_rejected:
-                    messages.error(
+                if requested_active:
+                    messages.warning(
                         request,
-                        "لا يمكن تفعيل الربط قبل اكتمال التسجيل والحصول على شهادة الإنتاج."
+                        "تم حفظ البيئة، لكن تفعيل الربط متوقف مؤقتاً. "
+                        "يمكن إنشاء ملفات CSR محلياً فقط."
                     )
                 else:
                     messages.success(
                         request,
-                        "تم حفظ إعدادات الربط بنجاح."
+                        "تم حفظ إعدادات البيئة بنجاح."
                     )
 
         # =========================================================
-        # بدء التسجيل
+        # بدء التسجيل وإنشاء ملفات CSR محلياً
         # =========================================================
 
         elif action == "start_onboarding":
@@ -97,67 +121,14 @@ def settings_view(request):
 
                 messages.success(
                     request,
-                    "تم إنشاء مفاتيح وملف CSR بنجاح. النظام جاهز لخطوة Compliance."
+                    "تم إنشاء المفاتيح وملف CSR محلياً بنجاح."
                 )
 
             except Exception as e:
 
                 messages.error(
                     request,
-                    f"تعذر بدء التسجيل: {str(e)}"
-                )
-
-        # =========================================================
-        # تنفيذ Compliance CSID
-        # =========================================================
-
-        elif action == "complete_compliance":
-
-            otp_code = (
-                request.POST.get("otp_code") or ""
-            ).strip()
-
-            try:
-
-                complete_compliance(
-                    zatca_settings,
-                    otp_code,
-                )
-
-                messages.success(
-                    request,
-                    "تم تنفيذ طلب Compliance بنجاح."
-                )
-
-            except Exception as e:
-
-                messages.error(
-                    request,
-                    f"فشل تنفيذ Compliance: {str(e)}"
-                )
-
-        # =========================================================
-        # تنفيذ Production CSID
-        # =========================================================
-
-        elif action == "complete_production":
-
-            try:
-
-                complete_production_csid(
-                    zatca_settings
-                )
-
-                messages.success(
-                    request,
-                    "تم إصدار Production CSID وتفعيل الربط بنجاح."
-                )
-
-            except Exception as e:
-
-                messages.error(
-                    request,
-                    f"فشل إصدار Production CSID: {str(e)}"
+                    f"تعذر إنشاء ملفات CSR: {str(e)}"
                 )
 
         return redirect("zatca:settings")
