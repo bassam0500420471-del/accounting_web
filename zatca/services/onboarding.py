@@ -4,13 +4,13 @@ import uuid
 from django.conf import settings
 
 from zatca.models import ZatcaSettings
-from company.models import CompanyInfo
+from company.models import Company, CompanyInfo
 
 from .api_client import ZatcaAPI
 from .csr_generator import generate_and_save_zatca_files
 from .key_manager import generate_public_key
 
-def start_onboarding(company):
+def start_onboarding(company, force_regenerate=False):
 
 
     try:
@@ -28,7 +28,7 @@ def start_onboarding(company):
         )
     )
 
-    if zatca_settings.csr:
+    if zatca_settings.csr and not force_regenerate:
 
         if not zatca_settings.device_uuid:
             zatca_settings.device_uuid = str(
@@ -50,44 +50,41 @@ def start_onboarding(company):
 
     if not tax_number:
         raise Exception(
-            "ط§ظ„ط±ظ‚ظ… ط§ظ„ط¶ط±ظٹط¨ظٹ ط؛ظٹط± ظ…ظˆط¬ظˆط¯ ظپظٹ ط¨ظٹط§ظ†ط§طھ ط§ظ„ط´ط±ظƒط©."
+            "الرقم الضريبي غير موجود في بيانات الشركة."
         )
 
     company_name = (
-        company_info.name
-        or company.name
-        or ""
+        company.name or ""
     ).strip()
 
     if not company_name:
         raise Exception(
-            "ط§ط³ظ… ط§ظ„ط´ط±ظƒط© ط؛ظٹط± ظ…ظˆط¬ظˆط¯."
+            "اسم الشركة غير موجود في بيانات الشركة."
         )
 
-    organization_unit = (
-        company_info.name
-        or company.name
-        or ""
-    ).strip()
-
-    if not organization_unit:
-        raise Exception(
-            "Organization Unit ط؛ظٹط± ظ…ظˆط¬ظˆط¯."
-        )
+    organization_unit = "المقر الرئيسي"
 
     location = (
-        company_info.city
-        or company_info.national_address
+        company.city
+        or company.national_address
         or ""
     ).strip()
 
     if not location:
         raise Exception(
-            "ظ…ط¯ظٹظ†ط© ط§ظ„ط´ط±ظƒط© ط£ظˆ ط§ظ„ط¹ظ†ظˆط§ظ† ط؛ظٹط± ظ…ظˆط¬ظˆط¯."
+            "مدينة الشركة أو عنوانها الوطني غير موجود."
         )
 
-    industry = "Trading"
+    commercial_number = (
+        company.commercial_record or ""
+    ).strip()
 
+    if not commercial_number:
+        raise Exception(
+            "رقم السجل التجاري غير موجود في بيانات الشركة."
+        )
+
+    industry = "Contracting" if company.id == 3 else "Trading"
     if zatca_settings.device_uuid:
         device_uuid = (
             zatca_settings.device_uuid
@@ -111,13 +108,20 @@ def start_onboarding(company):
     egs_serial_number = (
         f"1-ERP|2-Django|3-{device_uuid}"
     )
+    certificate_template = {
+        "sandbox": "TSTZATCA-Code-Signing",
+        "simulation": "PREZATCA-Code-Signing",
+        "production": "ZATCA-Code-Signing",
+    }.get(zatca_settings.environment)
 
+    if not certificate_template:
+        raise Exception("بيئة ZATCA غير صحيحة.")
     files = generate_and_save_zatca_files(
         company_id=company.id,
         company_name=company_name,
-        common_name=tax_number,
+        common_name=f"ERP-Django-{device_uuid}",
         vat_number=tax_number,
-        commercial_number=company_info.commercial_number,
+        commercial_number=commercial_number,
         media_root=settings.MEDIA_ROOT,
         organization_unit=organization_unit,
         country="SA",
@@ -125,7 +129,7 @@ def start_onboarding(company):
         location=location,
         industry=industry,
         egs_serial_number=egs_serial_number,
-        certificate_template="PREZATCA-Code-Signing",
+        certificate_template=certificate_template,
     )
 
     private_key_path = files[
@@ -223,12 +227,12 @@ def complete_compliance(
 
     if not zatca_settings.csr:
         raise Exception(
-            "CSR ط؛ظٹط± ظ…ظˆط¬ظˆط¯."
+            "CSR غير موجود."
         )
 
     if not otp:
         raise Exception(
-            "OTP ط؛ظٹط± ظ…ظˆط¬ظˆط¯."
+            "OTP غير موجود."
         )
 
     api = ZatcaAPI(
@@ -248,13 +252,22 @@ def complete_compliance(
         "response"
     )
 
+    raw_response = result.get(
+        "raw_response"
+    )
     if status_code != 200:
-        raise Exception(
-            f"ظپط´ظ„ ط·ظ„ط¨ Compliance ظ…ظ† ZATCA "
-            f"(HTTP {status_code}): "
-            f"{response_data}"
+        response_headers = result.get(
+            "response_headers",
+            {}
         )
 
+        raise Exception(
+            f"فشل طلب Compliance من ZATCA "
+            f"(HTTP {status_code}): "
+            f"{response_data} "
+            f"| Raw Response: {raw_response} "
+            f"| Headers: {response_headers}"
+        )
     if not isinstance(
         response_data,
         dict,
@@ -338,30 +351,38 @@ def complete_compliance(
         "status": zatca_settings.status,
     }
 
+
 def complete_production_csid(
     zatca_settings,
-    ):
+):
 
     """
-    ط·ظ„ط¨ Production CSID ط¨ط¹ط¯ ظ†ط¬ط§ط­ Compliance.
-
-    ظٹط³طھط®ط¯ظ… Compliance CSID ط§ظ„ظ…ظˆط¬ظˆط¯ ظپظٹ:
-    compliance_binary_security_token
+    طلب Production CSID بعد نجاح Compliance.
     """
 
     if not zatca_settings:
         raise Exception(
-            "ط¥ط¹ط¯ط§ط¯ط§طھ ZATCA ط؛ظٹط± ظ…ظˆط¬ظˆط¯ط©."
+            "إعدادات ZATCA غير موجودة."
+        )
+
+    if zatca_settings.environment != "production":
+        raise Exception(
+            "لا يمكن إصدار Production CSID إلا بعد اختيار بيئة الإنتاج."
+        )
+
+    if zatca_settings.status != "compliance":
+        raise Exception(
+            "يجب إكمال مرحلة Compliance بنجاح أولاً."
         )
 
     if not zatca_settings.compliance_binary_security_token:
         raise Exception(
-            "Compliance CSID ط؛ظٹط± ظ…ظˆط¬ظˆط¯."
+            "Compliance CSID غير موجود."
         )
 
     if not zatca_settings.csr:
         raise Exception(
-            "CSR ط؛ظٹط± ظ…ظˆط¬ظˆط¯."
+            "CSR غير موجود."
         )
 
     api = ZatcaAPI(
@@ -385,56 +406,45 @@ def complete_production_csid(
 
     if status_code != 200:
         raise Exception(
-            f"ظپط´ظ„ ط·ظ„ط¨ Production CSID ظ…ظ† ZATCA "
+            f"فشل طلب Production CSID من ZATCA "
             f"(HTTP {status_code}): "
             f"{response_data}"
         )
 
-    if not isinstance(
-        response_data,
-        dict,
-    ):
+    if not isinstance(response_data, dict):
         raise Exception(
-            "ط§ط³طھط¬ط§ط¨ط© Production CSID ط؛ظٹط± طµط­ظٹط­ط©."
+            "استجابة Production CSID غير صحيحة."
         )
 
-    production_request_id = (
-        response_data.get(
-            "requestID"
-        )
+    production_request_id = response_data.get(
+        "requestID"
     )
 
-    production_security_token = (
-        response_data.get(
-            "binarySecurityToken"
-        )
+    production_security_token = response_data.get(
+        "binarySecurityToken"
     )
 
-    production_secret = (
-        response_data.get(
-            "secret"
-        )
+    production_secret = response_data.get(
+        "secret"
     )
 
-    disposition_message = (
-        response_data.get(
-            "dispositionMessage"
-        )
+    disposition_message = response_data.get(
+        "dispositionMessage"
     )
 
     if not production_request_id:
         raise Exception(
-            "ط§ط³طھط¬ط§ط¨ط© ZATCA ظ„ط§ طھط­طھظˆظٹ ط¹ظ„ظ‰ Production requestID."
+            "استجابة ZATCA لا تحتوي على Production requestID."
         )
 
     if not production_security_token:
         raise Exception(
-            "ط§ط³طھط¬ط§ط¨ط© ZATCA ظ„ط§ طھط­طھظˆظٹ ط¹ظ„ظ‰ Production CSID."
+            "استجابة ZATCA لا تحتوي على Production CSID."
         )
 
     if not production_secret:
         raise Exception(
-            "ط§ط³طھط¬ط§ط¨ط© ZATCA ظ„ط§ طھط­طھظˆظٹ ط¹ظ„ظ‰ Production Secret."
+            "استجابة ZATCA لا تحتوي على Production Secret."
         )
 
     zatca_settings.production_request_id = (
@@ -449,22 +459,13 @@ def complete_production_csid(
         production_secret
     )
 
-    zatca_settings.status = (
-        "active"
-    )
-
+    zatca_settings.status = "active"
     zatca_settings.is_enabled = True
 
     zatca_settings.save()
 
     return {
         "request_id": production_request_id,
-        "binary_security_token": (
-            production_security_token
-        ),
-        "secret": production_secret,
-        "disposition_message": (
-            disposition_message
-        ),
+        "disposition_message": disposition_message,
         "status": zatca_settings.status,
     }

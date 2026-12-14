@@ -15,14 +15,13 @@ ORGANIZATION_IDENTIFIER_OID = ObjectIdentifier(
 )
 
 EGS_SERIAL_OID = ObjectIdentifier(
-    "2.5.4.4"
+    "2.5.4.5"
 )
 
 USER_ID_OID = ObjectIdentifier(
     "0.9.2342.19200300.100.1.1"
 )
-
-INVOICE_TYPE_OID = ObjectIdentifier(
+TITLE_OID = ObjectIdentifier(
     "2.5.4.12"
 )
 
@@ -304,6 +303,16 @@ def generate_csr(
             ),
 
             x509.NameAttribute(
+                EGS_SERIAL_OID,
+                egs_serial_number,
+                _type=x509.name._ASN1Type.UTF8String,
+            ),
+            x509.NameAttribute(
+                BUSINESS_CATEGORY_OID,
+                invoice_type,
+            ),
+
+            x509.NameAttribute(
                 ORGANIZATION_IDENTIFIER_OID,
                 vat_number,
             ),
@@ -336,18 +345,17 @@ def generate_csr(
             x509.NameAttribute(
                 EGS_SERIAL_OID,
                 egs_serial_number,
+                _type=x509.name._ASN1Type.UTF8String,
             ),
 
             x509.NameAttribute(
                 USER_ID_OID,
                 vat_number,
             ),
-
             x509.NameAttribute(
-                INVOICE_TYPE_OID,
+                TITLE_OID,
                 invoice_type,
             ),
-
             x509.NameAttribute(
                 REGISTERED_ADDRESS_OID,
                 location,
@@ -401,6 +409,9 @@ def generate_csr(
         critical=False,
     )
 
+
+
+
     # =====================================================
     # توقيع CSR
     # =====================================================
@@ -411,7 +422,6 @@ def generate_csr(
     )
 
     return csr
-
 
 # =========================================================
 # حفظ Private Key
@@ -525,11 +535,26 @@ def generate_and_save_zatca_files(
     )
 
     # =====================================================
-    # إنشاء المفتاح
+    # تحميل المفتاح الخاص الحالي دون إنشاء مفتاح جديد
     # =====================================================
 
-    private_key = generate_private_key()
+    if not os.path.exists(
+        os.path.join(zatca_path, "private_key.pem")
+    ):
+        raise FileNotFoundError(
+            "ملف المفتاح الخاص غير موجود، تم إيقاف إنشاء CSR."
+        )
 
+    private_key_path = os.path.join(
+        zatca_path,
+        "private_key.pem",
+    )
+
+    with open(private_key_path, "rb") as key_file:
+        private_key = serialization.load_pem_private_key(
+            key_file.read(),
+            password=None,
+        )
     # =====================================================
     # إنشاء CSR
     # =====================================================
@@ -566,10 +591,6 @@ def generate_and_save_zatca_files(
     # الحفظ
     # =====================================================
 
-    save_private_key(
-        private_key,
-        private_key_path,
-    )
 
     save_csr(
         csr,

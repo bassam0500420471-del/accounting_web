@@ -1097,7 +1097,7 @@ body {
                                 <input
                                     type="text"
                                     class="zatca-input"
-value="{{ company.info.tax_number|default:not_available }}"
+value="{{ company.vat_no|default:not_available }}"
                                     readonly
                                 >
 
@@ -1146,12 +1146,12 @@ value="{{ company.info.tax_number|default:not_available }}"
 
                             <td>
 
-                                <textarea
-                                    class="zatca-input"
-                                    rows="3"
-                                    readonly
-                                >{{ zatca_settings.compliance_binary_security_token|default:'-' }}</textarea>
-
+<input
+    type="text"
+    class="zatca-input"
+    value="{% trans 'Stored securely' %}"
+    readonly
+>
                             </td>
 
                         </tr>
@@ -1197,12 +1197,12 @@ value="{{ company.info.tax_number|default:not_available }}"
 
                             <td>
 
-                                <textarea
-                                    class="zatca-input"
-                                    rows="3"
-                                    readonly
-                                >{{ zatca_settings.production_binary_security_token|default:'-' }}</textarea>
-
+<input
+    type="text"
+    class="zatca-input"
+    value="{% trans 'Stored securely' %}"
+    readonly
+>
                             </td>
 
                         </tr>

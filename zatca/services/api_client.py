@@ -36,6 +36,7 @@ class ZatcaAPI:
     # الطلب العام
     # =====================================================
 
+
     def request(
         self,
         method,
@@ -47,7 +48,43 @@ class ZatcaAPI:
         if headers is None:
             headers = {}
 
+
         url = self.base_url + endpoint
+
+        # ===== ZATCA REQUEST DEBUG =====
+        print("\n========== ZATCA REQUEST DEBUG ==========")
+        print("METHOD:", method)
+        print("FULL URL:", url)
+
+        safe_headers = {
+            key: (
+                "***REDACTED***"
+                if key.lower() in [
+                    "otp",
+                    "authorization",
+                    "password",
+                    "secret",
+                    "token",
+                ]
+                else value
+            )
+            for key, value in headers.items()
+        }
+
+        print("REQUEST HEADERS:", safe_headers)
+
+        if isinstance(data, dict) and "csr" in data:
+            csr_value = str(data["csr"])
+
+            print("CSR LENGTH:", len(csr_value))
+            print("CSR FIRST 50:", repr(csr_value[:50]))
+            print("CSR LAST 20:", repr(csr_value[-20:]))
+            print("CSR HAS NEWLINE:", "\n" in csr_value)
+            print("CSR HAS LEADING SPACE:", csr_value.startswith(" "))
+            print("CSR HAS TRAILING SPACE:", csr_value.endswith(" "))
+            print("CSR HAS INTERNAL SPACES:", " " in csr_value.strip())
+
+        print("========== END REQUEST DEBUG ==========\n")
 
         response = requests.request(
             method,
@@ -56,16 +93,39 @@ class ZatcaAPI:
             json=data,
             timeout=30,
         )
+        print("ZATCA HTTP STATUS:", response.status_code)
+        print("ZATCA FINAL URL:", response.url)
+        print("ZATCA REDIRECT COUNT:", len(response.history))
+        print(
+            "ZATCA REDIRECTS:",
+            [
+                (r.status_code, r.url)
+                for r in response.history
+            ]
+        )
+        raw_response = response.text
 
         try:
             response_data = response.json()
-
         except ValueError:
-            response_data = response.text
+            response_data = raw_response
 
         return {
             "status_code": response.status_code,
             "response": response_data,
+            "raw_response": raw_response,
+            "response_headers": {
+                key: value
+                for key, value in response.headers.items()
+                if key.lower() in [
+                    "content-type",
+                    "request-id",
+                    "correlation-id",
+                    "x-correlation-id",
+                    "x-request-id",
+                    "www-authenticate",
+                ]
+            },
         }
 
     # =====================================================

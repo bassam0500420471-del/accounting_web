@@ -42,6 +42,16 @@ def settings_view(request):
                     "بيئة العمل غير صحيحة."
                 )
 
+            elif (
+                zatca_settings.csr
+                and environment != zatca_settings.environment
+            ):
+
+                messages.error(
+                    request,
+                    "لا يمكن تغيير بيئة ZATCA بعد إنشاء CSR. يجب إكمال التسجيل باستخدام البيئة الحالية."
+                )
+
             else:
 
                 zatca_settings.environment = environment
@@ -56,7 +66,6 @@ def settings_view(request):
                     request,
                     "تم حفظ إعدادات الربط بنجاح."
                 )
-
         # =========================================================
         # بدء التسجيل
         # =========================================================
