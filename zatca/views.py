@@ -56,16 +56,33 @@ def settings_view(request):
 
                 zatca_settings.environment = environment
 
-                zatca_settings.is_enabled = (
+                requested_active = (
                     request.POST.get("is_active") == "on"
                 )
 
+                activation_rejected = (
+                    requested_active
+                    and zatca_settings.status != "active"
+                )
+
+                if activation_rejected:
+                    zatca_settings.is_enabled = False
+                else:
+                    zatca_settings.is_enabled = requested_active
+
                 zatca_settings.save()
 
-                messages.success(
-                    request,
-                    "تم حفظ إعدادات الربط بنجاح."
-                )
+                if activation_rejected:
+                    messages.error(
+                        request,
+                        "لا يمكن تفعيل الربط قبل اكتمال التسجيل والحصول على شهادة الإنتاج."
+                    )
+                else:
+                    messages.success(
+                        request,
+                        "تم حفظ إعدادات الربط بنجاح."
+                    )
+
         # =========================================================
         # بدء التسجيل
         # =========================================================
