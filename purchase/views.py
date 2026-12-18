@@ -23,6 +23,8 @@ from .models import (
 
 from suppliers.models import Supplier
 from products.models import Product
+from products.services_stock import apply_stock_movement
+from products.models import StockMovement, BundleComponent
 from cost_centers.models import CostCenter
 
 from accounting.services.journal_service import (
@@ -318,9 +320,84 @@ def invoice_add(request):
         invoice.total_after_tax = totals["after_tax"]
         invoice.save()
 
-        create_purchase_journal(invoice)
-        return redirect("purchase:purchase_invoices_list")
+        # =====================================================
+        # تحديث المخزون من فاتورة المشتريات
+        # =====================================================
 
+        stock_items = {}
+
+        # تجميع كميات المنتجات الفعلية
+        for item in invoice.items.select_related("product").all():
+
+            product = item.product
+
+            # تجاهل الخدمات
+            if product.type == "service":
+                continue
+
+            # المنتج المركب: تجميع مكونات المنتج
+            if product.type == "bundle":
+
+                for bundle_component in product.components.select_related(
+                    "component"
+                ).all():
+
+                    component_product = bundle_component.component
+
+                    if component_product.type == "service":
+                        continue
+
+                    movement_qty = (
+                        item.quantity * bundle_component.quantity
+                    )
+
+                    if component_product.id not in stock_items:
+                        stock_items[component_product.id] = [
+                            component_product, movement_qty
+                        ]
+                    else:
+                        stock_items[component_product.id][1] += movement_qty
+
+            # المنتج العادي
+            else:
+
+                if product.id not in stock_items:
+                    stock_items[product.id] = [
+                        product, item.quantity
+                    ]
+                else:
+                    stock_items[product.id][1] += item.quantity
+
+        # تسجيل حركة واحدة لكل منتج فعلي
+        for stock_product, movement_qty in stock_items.values():
+
+            movement_exists = StockMovement.objects.filter(
+                company=stock_product.company,
+                ref_app="purchase",
+                ref_model="PurchaseInvoice",
+                ref_id=invoice.id,
+                product=stock_product,
+                move_type="PURCHASE",
+            ).exists()
+
+            if movement_exists:
+                continue
+
+            apply_stock_movement(
+                product=stock_product,
+                qty_delta=movement_qty,
+                move_type="PURCHASE",
+                ref_app="purchase",
+                ref_model="PurchaseInvoice",
+                ref_id=invoice.id,
+                ref_no=str(invoice.invoice_no),
+                note=f"شراء من فاتورة رقم {invoice.invoice_no}",
+                user=request.user,
+            )
+        # إنشاء القيد المحاسبي مرة واحدة فقط
+        create_purchase_journal(invoice)
+
+        return redirect("purchase:purchase_invoices_list")
     return render(request, "purchase/invoice_add.html", {
         "suppliers": suppliers,
         "products": products,
@@ -604,12 +681,89 @@ def purchase_return_from_invoice(request, pk):
             return redirect(request.path)
 
 
+
         purchase_return.total_before_tax = total_before
         purchase_return.tax_value = total_tax
         purchase_return.total_after_tax = total_after
 
         purchase_return.save()
 
+        # =====================================================
+        # تحديث المخزون من مرتجع المشتريات
+        # =====================================================
+
+        stock_items = {}
+
+        # تجميع كميات المنتجات الفعلية المراد إرجاعها
+        for return_item in purchase_return.items.select_related("product").all():
+
+            product = return_item.product
+
+            # تجاهل الخدمات
+            if product.type == "service":
+                continue
+
+            # المنتج المركب: إرجاع مكوناته
+            if product.type == "bundle":
+
+                for bundle_component in product.components.select_related(
+                    "component"
+                ).all():
+
+                    component_product = bundle_component.component
+
+                    if component_product.type == "service":
+                        continue
+
+                    movement_qty = (
+                        return_item.quantity * bundle_component.quantity
+                    )
+
+                    if component_product.id not in stock_items:
+                        stock_items[component_product.id] = [
+                            component_product, movement_qty
+                        ]
+                    else:
+                        stock_items[component_product.id][1] += movement_qty
+
+            # المنتج العادي
+            else:
+
+                if product.id not in stock_items:
+                    stock_items[product.id] = [
+                        product, return_item.quantity
+                    ]
+                else:
+                    stock_items[product.id][1] += return_item.quantity
+
+        # تسجيل حركة سالبة واحدة لكل منتج فعلي
+        for stock_product, movement_qty in stock_items.values():
+
+            movement_exists = StockMovement.objects.filter(
+                company=stock_product.company,
+                ref_app="purchase",
+                ref_model="PurchaseReturn",
+                ref_id=purchase_return.id,
+                product=stock_product,
+                move_type="RETURN",
+            ).exists()
+
+            if movement_exists:
+                continue
+
+            apply_stock_movement(
+                product=stock_product,
+                qty_delta=-movement_qty,
+                move_type="RETURN",
+                ref_app="purchase",
+                ref_model="PurchaseReturn",
+                ref_id=purchase_return.id,
+                ref_no=str(purchase_return.return_no),
+                note=f"مرتجع مشتريات رقم {purchase_return.return_no}",
+                user=request.user,
+            )
+
+        # إنشاء القيد المحاسبي
         create_purchase_return_journal(
             purchase_return
         )

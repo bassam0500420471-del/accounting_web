@@ -16,6 +16,7 @@ import base64
 from io import BytesIO
 
 from products.models import Product, Category
+from products.services_stock import apply_stock_movement
 from pos.models import Invoice, InvoiceItem, Payment, PaymentMethod
 from sales.models import ReturnInvoice, ReturnItem
 from customers.models import Customer
@@ -761,12 +762,16 @@ def pos_save_invoice(request):
                 # -------------------------------------------------
                 if is_final:
 
-                    product.current_stock -= quantity
-
-                    product.save(
-                        update_fields=[
-                            "current_stock"
-                        ]
+                    apply_stock_movement(
+                        product=product,
+                        qty_delta=-quantity,
+                        move_type="SALE",
+                        ref_app="pos",
+                        ref_model="Invoice",
+                        ref_id=invoice.id,
+                        ref_no=f"POS-{invoice.invoice_no}",
+                        note=f"خصم مخزون فاتورة نقاط البيع رقم POS-{invoice.invoice_no}",
+                        user=request.user,
                     )
 
                 invoice_items.append(
@@ -3027,7 +3032,11 @@ def create_return(
     request,
     invoice_id
 ):
-
+    print(
+        "===== CREATE_RETURN CALLED =====",
+        "METHOD =", request.method,
+        "INVOICE_ID =", invoice_id
+    )
     company = _get_company(request)
 
     invoice = get_object_or_404(
@@ -3287,8 +3296,9 @@ def create_return(
                 )
             )
 
+
             # -------------------------------------------------
-            # عناصر المرتجع
+            # عناصر المرتجع وإعادة الكمية إلى المخزون
             # -------------------------------------------------
             for data in return_items:
 
@@ -3327,6 +3337,19 @@ def create_return(
                                 or 0
                             )
                         )
+                )
+
+                # إعادة الكمية المرتجعة إلى المخزون
+                apply_stock_movement(
+                    product=item.product,
+                    qty_delta=qty,
+                    move_type="RETURN",
+                    ref_app="pos",
+                    ref_model="ReturnInvoice",
+                    ref_id=return_invoice.id,
+                    ref_no=f"POS-RET-{return_invoice.return_no}",
+                    note=f"إرجاع أصناف من فاتورة POS-{invoice.invoice_no}",
+                    user=request.user,
                 )
 
             # -------------------------------------------------

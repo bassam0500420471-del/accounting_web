@@ -3536,6 +3536,64 @@ def save_return(
     # ========================================================
 
     return_invoice.update_totals()
+    # ========================================================
+    # إعادة الكميات إلى المخزون عند المرتجع
+    # ========================================================
+
+    from collections import defaultdict
+
+    return_stock = defaultdict(Decimal)
+
+    for row in return_items_data:
+        item = row["item"]
+        qty = Decimal(str(row["qty"]))
+
+        if item.product.type == "service":
+            continue
+
+        if item.product.type == "bundle":
+            components = BundleComponent.objects.filter(
+                product=item.product
+            ).select_related("component")
+
+            for component in components:
+                if component.component.type == "service":
+                    continue
+
+                return_stock[component.component] += (
+                    qty * component.quantity
+                )
+        else:
+            return_stock[item.product] += qty
+
+    for product, total_qty in return_stock.items():
+
+        if total_qty <= 0:
+            continue
+
+        already_returned = StockMovement.objects.filter(
+            company=company,
+            ref_app="sales",
+            ref_model="ReturnInvoice",
+            ref_id=return_invoice.id,
+            product=product,
+            move_type="RETURN",
+        ).exists()
+
+        if already_returned:
+            continue
+
+        apply_stock_movement(
+            product=product,
+            qty_delta=total_qty,
+            move_type="RETURN",
+            ref_app="sales",
+            ref_model="ReturnInvoice",
+            ref_id=return_invoice.id,
+            ref_no=str(return_invoice.return_no),
+            note=f"إضافة مخزون من المرتجع رقم {return_invoice.return_no}",
+            user=request.user,
+        )
 
     # ========================================================
     # القيد المحاسبي
@@ -3553,7 +3611,6 @@ def save_return(
     return redirect(
         "/sales/returns/"
     )
-
 
 # ============================================================
 # إضافة مرتجع
