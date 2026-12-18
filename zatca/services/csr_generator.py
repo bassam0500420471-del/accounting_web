@@ -26,13 +26,19 @@ CERTIFICATE_TEMPLATE_OID = ObjectIdentifier(
 # إنشاء ECC Private Key
 # =========================================================
 
-def generate_private_key():
+def generate_private_key(curve="secp256k1"):
     """
-    إنشاء مفتاح خاص ECC باستخدام secp256k1.
+    إنشاء مفتاح خاص ECC مع اختيار المنحنى.
     """
 
-    return ec.generate_private_key(ec.SECP256K1())
+    if curve == "secp256r1":
+        selected_curve = ec.SECP256R1()
+    elif curve == "secp256k1":
+        selected_curve = ec.SECP256K1()
+    else:
+        raise ValueError("منحنى التشفير غير مدعوم.")
 
+    return ec.generate_private_key(selected_curve)
 
 # =========================================================
 # إنشاء DER PrintableString
@@ -185,11 +191,6 @@ def generate_csr(
             x509.NameAttribute(
                 NameOID.COMMON_NAME,
                 str(common_name).strip(),
-            ),
-            x509.NameAttribute(
-                EGS_SERIAL_OID,
-                egs_serial_number,
-                _type=x509.name._ASN1Type.UTF8String,
             ),
             x509.NameAttribute(
                 BUSINESS_CATEGORY_OID,
@@ -376,6 +377,8 @@ def generate_and_save_zatca_files(
     egs_serial_number=None,
     certificate_template="PREZATCA-Code-Signing",
     environment="sandbox",
+    output_folder_name=None,
+    key_curve="secp256k1",
 ):
     """
     إنشاء وحفظ Private Key و CSR الخاصين بـ ZATCA
@@ -419,7 +422,24 @@ def generate_and_save_zatca_files(
     # مجلد الشركة حسب بيئة ZATCA
     # =====================================================
 
-    if environment == "sandbox":
+    if output_folder_name is not None:
+
+        if (
+            environment != "simulation"
+            or output_folder_name != "simulation_v2"
+        ):
+            raise ValueError(
+                "اسم المجلد المستقل غير مسموح."
+            )
+
+        zatca_path = os.path.join(
+            media_root,
+            "zatca",
+            f"company_{company_id}",
+            output_folder_name,
+        )
+
+    elif environment == "sandbox":
         zatca_path = os.path.join(
             media_root,
             "zatca",
@@ -432,9 +452,6 @@ def generate_and_save_zatca_files(
             f"company_{company_id}",
             environment,
         )
-
-    os.makedirs(zatca_path, exist_ok=True)
-
     # =====================================================
     # تحديد المسارات
     # =====================================================
@@ -470,7 +487,7 @@ def generate_and_save_zatca_files(
     # إنشاء المفتاح وCSR في الذاكرة أولاً
     # =====================================================
 
-    private_key = generate_private_key()
+    private_key = generate_private_key(curve=key_curve)
 
     csr = generate_csr(
         private_key=private_key,
@@ -525,4 +542,313 @@ def generate_and_save_zatca_files(
     return {
         "private_key_path": private_key_path,
         "csr_path": csr_path,
+    }
+
+# =========================================================
+# إنشاء CSR مستقل للمحاكاة V2
+# =========================================================
+
+def generate_simulation_v2_csr(
+    private_key,
+    company_name,
+    vat_number,
+    organization_unit,
+    invoice_type="1100",
+    location="",
+    industry="",
+    egs_serial_number="",
+):
+    """
+    إنشاء CSR مستقل لبيئة ZATCA Simulation V2.
+    لا يغيّر دالة generate_csr القديمة.
+    """
+
+    # التحقق من المفتاح والمنحنى
+    if not isinstance(private_key, ec.EllipticCurvePrivateKey):
+        raise ValueError("المفتاح يجب أن يكون ECC.")
+
+    if private_key.curve.name != "secp256k1":
+        raise ValueError("المنحنى المطلوب حاليًا هو secp256k1.")
+
+    # التحقق من الرقم الضريبي
+    vat_number = str(vat_number or "").strip()
+
+    if (
+        len(vat_number) != 15
+        or not vat_number.isdigit()
+        or not vat_number.startswith("3")
+        or not vat_number.endswith("3")
+    ):
+        raise ValueError("الرقم الضريبي غير صحيح.")
+
+    # التحقق من بيانات الشركة
+    company_name = str(company_name or "").strip()
+    organization_unit = str(organization_unit or "").strip()
+    location = str(location or "").strip()
+    industry = str(industry or "").strip()
+    egs_serial_number = str(egs_serial_number or "").strip()
+
+    if not company_name:
+        raise ValueError("اسم الشركة مطلوب.")
+
+    if not organization_unit:
+        raise ValueError("Organization Unit مطلوب.")
+
+    if not location:
+        raise ValueError("Location مطلوب.")
+
+    if not industry:
+        raise ValueError("Industry مطلوب.")
+
+    # التحقق من Invoice Type
+    invoice_type = str(invoice_type).strip()
+
+    if (
+        len(invoice_type) != 4
+        or any(char not in "01" for char in invoice_type)
+    ):
+        raise ValueError("Invoice Type يجب أن يكون مثل 1100.")
+
+    # التحقق من EGS Serial Number
+    serial_parts = egs_serial_number.split("|")
+
+    if len(serial_parts) != 3:
+        raise ValueError("EGS Serial Number غير صحيح.")
+
+    for part, prefix in zip(
+        serial_parts,
+        ("1-", "2-", "3-"),
+    ):
+        if not part.startswith(prefix) or not part[len(prefix):].strip():
+            raise ValueError("EGS Serial Number غير مكتمل.")
+
+    # =====================================================
+    # Subject
+    # =====================================================
+
+    subject = x509.Name(
+        [
+            x509.NameAttribute(
+                NameOID.COMMON_NAME,
+                "PREZATCA-Code-Signing",
+            ),
+            x509.NameAttribute(
+                BUSINESS_CATEGORY_OID,
+                invoice_type,
+            ),
+            x509.NameAttribute(
+                ORGANIZATION_IDENTIFIER_OID,
+                vat_number,
+            ),
+            x509.NameAttribute(
+                NameOID.ORGANIZATIONAL_UNIT_NAME,
+                organization_unit,
+            ),
+            x509.NameAttribute(
+                NameOID.ORGANIZATION_NAME,
+                company_name,
+            ),
+            x509.NameAttribute(
+                NameOID.COUNTRY_NAME,
+                "SA",
+            ),
+        ]
+    )
+
+    # =====================================================
+    # Subject Alternative Name
+    # =====================================================
+
+    san_name = x509.Name(
+        [
+            x509.NameAttribute(
+                EGS_SERIAL_OID,
+                egs_serial_number,
+                _type=x509.name._ASN1Type.UTF8String,
+            ),
+            x509.NameAttribute(
+                USER_ID_OID,
+                vat_number,
+            ),
+            x509.NameAttribute(
+                TITLE_OID,
+                invoice_type,
+            ),
+            x509.NameAttribute(
+                REGISTERED_ADDRESS_OID,
+                location,
+            ),
+            x509.NameAttribute(
+                BUSINESS_CATEGORY_OID,
+                industry,
+            ),
+        ]
+    )
+
+    # =====================================================
+    # بناء CSR
+    # =====================================================
+
+    csr_builder = (
+        x509.CertificateSigningRequestBuilder()
+        .subject_name(subject)
+    )
+
+    csr_builder = csr_builder.add_extension(
+        x509.SubjectAlternativeName(
+            [
+                x509.DirectoryName(san_name)
+            ]
+        ),
+        critical=False,
+    )
+
+    # =====================================================
+    # Certificate Template
+    # =====================================================
+
+    csr_builder = csr_builder.add_extension(
+        x509.UnrecognizedExtension(
+            CERTIFICATE_TEMPLATE_OID,
+            _der_printable_string(
+                "PREZATCA-Code-Signing"
+            ),
+        ),
+        critical=False,
+    )
+
+    # =====================================================
+    # توقيع CSR
+    # =====================================================
+
+    return csr_builder.sign(
+        private_key,
+        hashes.SHA256(),
+    )
+
+# =========================================================
+# إنشاء وحفظ ملفات ZATCA Simulation V2 بشكل مستقل
+# =========================================================
+
+def generate_and_save_simulation_v2_files(
+    company_id,
+    company_name,
+    vat_number,
+    organization_unit,
+    media_root,
+    invoice_type="1100",
+    location="",
+    industry="",
+    egs_serial_number="",
+):
+    """
+    إنشاء وحفظ ملفات المحاكاة V2 في مجلد مستقل.
+    لا يعدّل ملفات المحاكاة القديمة ولا قاعدة البيانات.
+    """
+
+    if not media_root:
+        raise ValueError("MEDIA_ROOT غير محدد.")
+
+    # المسار المستقل للمحاكاة V2
+    zatca_path = os.path.join(
+        media_root,
+        "zatca",
+        f"company_{company_id}",
+        "simulation_v2",
+    )
+
+    # يجب أن يكون المجلد موجودًا مسبقًا
+    if not os.path.isdir(zatca_path):
+        raise FileNotFoundError(
+            "مجلد simulation_v2 غير موجود."
+        )
+
+    # رفض العمل إذا كان المجلد يحتوي على أي ملفات
+    if any(os.scandir(zatca_path)):
+        raise FileExistsError(
+            "مجلد simulation_v2 ليس فارغًا. "
+            "تم إيقاف الإنشاء لحماية الملفات الموجودة."
+        )
+
+    # تحديد مسارات الملفات
+    private_key_path = os.path.join(
+        zatca_path,
+        "private_key.pem",
+    )
+
+    csr_path = os.path.join(
+        zatca_path,
+        "csr.pem",
+    )
+
+    public_key_path = os.path.join(
+        zatca_path,
+        "public_key.pem",
+    )
+
+    # إنشاء المفتاح الخاص في الذاكرة
+    private_key = generate_private_key(
+        curve="secp256k1"
+    )
+
+    # إنشاء CSR باستخدام الدالة المستقلة
+    csr = generate_simulation_v2_csr(
+        private_key=private_key,
+        company_name=company_name,
+        vat_number=vat_number,
+        organization_unit=organization_unit,
+        invoice_type=invoice_type,
+        location=location,
+        industry=industry,
+        egs_serial_number=egs_serial_number,
+    )
+
+    # اشتقاق المفتاح العام من المفتاح الخاص
+    public_key = private_key.public_key()
+
+    public_key_content = public_key.public_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PublicFormat.SubjectPublicKeyInfo,
+    )
+
+    created_paths = []
+
+    try:
+        # حفظ المفتاح الخاص دون استبدال ملف موجود
+        save_private_key(
+            private_key,
+            private_key_path,
+        )
+        created_paths.append(private_key_path)
+
+        os.chmod(private_key_path, 0o600)
+
+        # حفظ CSR دون استبدال ملف موجود
+        save_csr(
+            csr,
+            csr_path,
+        )
+        created_paths.append(csr_path)
+
+        # حفظ المفتاح العام دون استبدال ملف موجود
+        with open(public_key_path, "xb") as f:
+            created_paths.append(public_key_path)
+            f.write(public_key_content)
+            f.flush()
+            os.fsync(f.fileno())
+
+    except Exception:
+        # حذف الملفات التي أنشأتها هذه العملية فقط
+        for path in reversed(created_paths):
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+
+        raise
+
+    return {
+        "private_key_path": private_key_path,
+        "csr_path": csr_path,
+        "public_key_path": public_key_path,
     }

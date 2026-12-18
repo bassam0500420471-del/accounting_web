@@ -292,6 +292,8 @@ def generate_qr_from_invoice(invoice) -> str:
     for field_name in (
         "created_at",
         "invoice_datetime",
+        "date_issue",
+        "date_invoice",
         "invoice_date",
         "date",
         "issued_at",
@@ -301,7 +303,6 @@ def generate_qr_from_invoice(invoice) -> str:
         if value:
             invoice_datetime = value
             break
-
     if invoice_datetime is None:
         raise ValueError(
             "Invoice date/time could not be found."
@@ -314,6 +315,7 @@ def generate_qr_from_invoice(invoice) -> str:
     invoice_total = None
 
     for field_name in (
+        "total_after_tax",
         "total",
         "grand_total",
         "total_amount",
@@ -325,7 +327,6 @@ def generate_qr_from_invoice(invoice) -> str:
         if value is not None:
             invoice_total = value
             break
-
     if invoice_total is None:
         raise ValueError(
             "Invoice total could not be found."
@@ -338,6 +339,7 @@ def generate_qr_from_invoice(invoice) -> str:
     vat_total = None
 
     for field_name in (
+        "tax_value",
         "vat_amount",
         "tax_amount",
         "total_tax",
@@ -348,7 +350,6 @@ def generate_qr_from_invoice(invoice) -> str:
         if value is not None:
             vat_total = value
             break
-
     if vat_total is None:
         vat_total = Decimal("0.00")
 

@@ -4,7 +4,7 @@ import uuid
 
 from django.conf import settings
 from django.db import transaction
-
+from .api_client import ZatcaAPI
 from cryptography import x509
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
@@ -14,7 +14,9 @@ from zatca.models import (
     ZatcaEnvironmentSettings,
 )
 
-from .csr_generator import generate_and_save_zatca_files
+from .csr_generator import (
+    generate_and_save_zatca_files,
+)
 
 from .key_manager import (
     generate_public_key,
@@ -441,20 +443,71 @@ def start_onboarding(company, force_regenerate=False):
 # إيقاف الاتصال بالهيئة مؤقتاً
 # =========================================================
 
-def complete_compliance(
-    zatca_settings,
-    otp,
-):
-    raise RuntimeError(
-        "الاتصال بالهيئة متوقف مؤقتاً. "
-        "المتاح حالياً هو إنشاء ملفات CSR محلياً فقط."
+
+def complete_compliance(zatca_settings, otp):
+
+    if zatca_settings.environment != "simulation":
+        raise ValueError(
+            "هذه العملية مسموحة لبيئة المحاكاة فقط."
+        )
+
+    if not zatca_settings.csr:
+        raise ValueError(
+            "ملف CSR غير موجود. ابدأ التسجيل المحلي أولاً."
+        )
+
+    if not otp or not str(otp).strip():
+        raise ValueError("يرجى إدخال رمز OTP.")
+
+    api = ZatcaAPI(environment="simulation")
+
+    result = api.request_compliance_csid(
+        csr=zatca_settings.csr,
+        otp=str(otp).strip(),
     )
 
+    status_code = result.get("status_code")
+    response_data = result.get("response")
 
-def complete_production_csid(
-    zatca_settings,
-):
-    raise RuntimeError(
-        "الاتصال بالهيئة متوقف مؤقتاً. "
-        "المتاح حالياً هو إنشاء ملفات CSR محلياً فقط."
-    )
+    if status_code not in (200, 201):
+        raise RuntimeError(
+            f"رفضت الهيئة طلب الامتثال. "
+            f"HTTP {status_code}: {response_data}"
+        )
+
+    if not isinstance(response_data, dict):
+        raise RuntimeError(
+            "استجابة الهيئة غير مفهومة."
+        )
+
+    request_id = response_data.get("requestID")
+    binary_token = response_data.get("binarySecurityToken")
+    secret = response_data.get("secret")
+
+    if not request_id or not binary_token or not secret:
+        raise RuntimeError(
+            "استجابة الهيئة لا تحتوي على بيانات شهادة الامتثال المطلوبة."
+        )
+
+    from django.db import transaction
+
+    with transaction.atomic():
+
+        zatca_settings.compliance_request_id = request_id
+        zatca_settings.compliance_binary_security_token = binary_token
+        zatca_settings.compliance_secret = secret
+        zatca_settings.status = "compliance"
+        zatca_settings.is_enabled = False
+
+        zatca_settings.save(
+            update_fields=[
+                "compliance_request_id",
+                "compliance_binary_security_token",
+                "compliance_secret",
+                "status",
+                "is_enabled",
+                "updated_at",
+            ]
+        )
+
+    return zatca_settings

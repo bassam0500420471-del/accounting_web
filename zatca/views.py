@@ -8,7 +8,10 @@ from zatca.models import (
     ZatcaEnvironmentSettings,
 )
 
-from zatca.services.onboarding import start_onboarding
+from zatca.services.onboarding import (
+    start_onboarding,
+    complete_compliance,
+)
 
 
 @login_required
@@ -37,18 +40,54 @@ def settings_view(request):
 
         # منع الاتصال بالهيئة مؤقتاً
         # المسموح حالياً هو إنشاء ملفات CSR محلياً فقط
-        if action in {
-            "complete_compliance",
-            "complete_production",
-        }:
-            messages.error(
-                request,
-                "الاتصال بالهيئة وإصدار الشهادات متوقف مؤقتاً. "
-                "المتاح حالياً هو إنشاء ملفات CSR محلياً فقط."
+        if action == "complete_compliance":
+
+            if legacy_settings.environment != "simulation":
+                messages.error(
+                    request,
+                    "طلب الامتثال مسموح في بيئة المحاكاة فقط."
+                )
+                return redirect("zatca:settings")
+
+            zatca_settings, created = (
+                ZatcaEnvironmentSettings.objects.get_or_create(
+                    company=company,
+                    environment="simulation",
+                )
             )
 
+            otp = request.POST.get("otp_code", "").strip()
+
+            try:
+                complete_compliance(
+                    zatca_settings,
+                    otp,
+                )
+
+                messages.success(
+                    request,
+                    "تم إرسال طلب الامتثال واستلام بياناته بنجاح."
+                )
+
+            except Exception:
+                import logging
+                logging.getLogger(__name__).exception(
+                    "ZATCA simulation compliance failed"
+                )
+
+                messages.error(
+                    request,
+                    "تعذر إكمال طلب الامتثال. راجع سجل الخادم."
+                )
             return redirect("zatca:settings")
 
+        if action == "complete_production":
+            messages.error(
+                request,
+                "إصدار شهادة المحاكاة النهائية مؤجل حتى اكتمال "
+                "اختبارات الامتثال."
+            )
+            return redirect("zatca:settings")
         # =========================================================
         # حفظ إعدادات ZATCA
         # =========================================================
