@@ -12,7 +12,8 @@ from cryptography.hazmat.primitives.asymmetric import ec
 # =========================================================
 
 ORGANIZATION_IDENTIFIER_OID = ObjectIdentifier("2.5.4.97")
-EGS_SERIAL_OID = ObjectIdentifier("2.5.4.5")
+# هيئة الزكاة تقرأ رقم EGS من الحقل 2.5.4.4، وليس 2.5.4.5.
+EGS_SERIAL_OID = ObjectIdentifier("2.5.4.4")
 USER_ID_OID = ObjectIdentifier("0.9.2342.19200300.100.1.1")
 TITLE_OID = ObjectIdentifier("2.5.4.12")
 REGISTERED_ADDRESS_OID = ObjectIdentifier("2.5.4.26")
@@ -254,23 +255,28 @@ def generate_csr(
         .subject_name(subject)
     )
 
-    csr_builder = csr_builder.add_extension(
-        x509.SubjectAlternativeName(
-            [
-                x509.DirectoryName(san_name)
-            ]
-        ),
-        critical=False,
-    )
-
     # =====================================================
     # Certificate Template Name
     # =====================================================
+    # يجب أن يُضاف قبل الـSAN: الهيئة ترفض أي ترتيب آخر.
 
     csr_builder = csr_builder.add_extension(
         x509.UnrecognizedExtension(
             CERTIFICATE_TEMPLATE_OID,
             _der_printable_string(certificate_template),
+        ),
+        critical=False,
+    )
+
+    # =====================================================
+    # Subject Alternative Name
+    # =====================================================
+
+    csr_builder = csr_builder.add_extension(
+        x509.SubjectAlternativeName(
+            [
+                x509.DirectoryName(san_name)
+            ]
         ),
         critical=False,
     )
@@ -697,18 +703,10 @@ def generate_simulation_v2_csr(
         .subject_name(subject)
     )
 
-    csr_builder = csr_builder.add_extension(
-        x509.SubjectAlternativeName(
-            [
-                x509.DirectoryName(san_name)
-            ]
-        ),
-        critical=False,
-    )
-
     # =====================================================
-    # Certificate Template
+    # Certificate Template Name
     # =====================================================
+    # يجب أن يُضاف قبل الـSAN: الهيئة ترفض أي ترتيب آخر.
 
     csr_builder = csr_builder.add_extension(
         x509.UnrecognizedExtension(
@@ -716,6 +714,19 @@ def generate_simulation_v2_csr(
             _der_printable_string(
                 "PREZATCA-Code-Signing"
             ),
+        ),
+        critical=False,
+    )
+
+    # =====================================================
+    # Subject Alternative Name
+    # =====================================================
+
+    csr_builder = csr_builder.add_extension(
+        x509.SubjectAlternativeName(
+            [
+                x509.DirectoryName(san_name)
+            ]
         ),
         critical=False,
     )
