@@ -425,14 +425,14 @@ def index(request):
             top_products_list,
             key=lambda product: product.total_sold,
             reverse=True,
-        )[:5]
+        )
 
         # أقل المنتجات في المخزون
         low_stock_products = Product.objects.filter(
             company=company
         ).order_by(
             "current_stock"
-        )[:5]
+        )
 
     else:
         top_products = Product.objects.none()
