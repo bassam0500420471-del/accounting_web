@@ -854,11 +854,9 @@ msgid "Sales Returns"
 msgstr "مرتجعات المبيعات"
 
 #: .\company\templates\company\settings.html:5
-#, fuzzy
 #| msgid "Company Settings"
 msgid "Company Information Settings"
-msgstr "إعدادات الشركة"
-
+msgstr "إعدادات معلومات الشركة"
 #: .\cost_centers\templates\cost_centers\add.html:506
 #: .\cost_centers\templates\cost_centers\tree.html:772
 msgid "Add Cost Center"
@@ -2262,7 +2260,8 @@ msgstr "المنتجات المباعة"
 #: .\ecommerce\templates\ecommerce\dashboard\reports.html:818
 msgid "Total quantity sold"
 msgstr "إجمالي الكمية المباعة"
-
+msgid "Quantity Sold"
+msgstr "الكمية المباعة"
 #: .\ecommerce\templates\ecommerce\dashboard\reports.html:824
 #: .\ecommerce\templates\ecommerce\dashboard\reports.html:833
 msgid "Returns"
@@ -7506,7 +7505,8 @@ msgstr "إدارة البيانات الرسمية والعنوان ووسائل
 
 msgid "Basic and Official Information"
 msgstr "البيانات الأساسية والرسمية"
-
+msgid "Location"
+msgstr "الموقع"
 msgid "Location and National Address"
 msgstr "بيانات الموقع والعنوان الوطني"
 
@@ -7633,3 +7633,5 @@ msgstr "معرّف طلب الإنتاج"
 msgid "Production Binary Security Token"
 msgstr "رمز الأمان الثنائي للإنتاج"
 
+msgid "Issue ZATCA Integration Certificate"
+msgstr "إصدار شهادة الربط مع هيئة الزكاة"
