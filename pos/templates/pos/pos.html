@@ -886,6 +886,9 @@ main,
     data-id="{{ p.id }}"
     data-name="{{ p|product_display_name }}"
     data-price="{{ p.sale_price }}"
+    data-tax-rate="{{ p.pos_tax_rate|default_if_none:'' }}"
+    data-tax-category="{{ p.tax_category|default:'' }}"
+    data-tax-exemption-reason-code="{{ p.tax_exemption_reason_code|default:'' }}"
     data-stock="{{ p.current_stock }}"
     data-barcode="{{ p.barcode|default:'' }}"
 data-scale-code="{{ p.scale_code|default:'' }}"
@@ -1135,40 +1138,66 @@ function loadInvoicesState(){
                  * الشركة مسجلة ضريبيًا.
                  */
 
-                if(HAS_TAX_NUMBER){
+                Object.keys(
+                    invoices[id].items
+                ).forEach(function(pid){
 
-                    Object.keys(
-                        invoices[id].items
-                    ).forEach(function(pid){
+                    const item =
+                        invoices[id].items[pid];
 
-                        const item =
-                            invoices[id].items[pid];
+                    if(!HAS_TAX_NUMBER){
+
+                        item.tax = 0;
+                        item.tax_category = "";
+                        item.tax_exemption_reason_code = "";
+
+                        return;
+                    }
+
+                    const product =
+                        document.querySelector(
+                            `.product-card[data-id="${CSS.escape(String(pid))}"]`
+                        );
+
+                    if(product){
+
+                        const rawRate =
+                            product.dataset.taxRate || "";
+
+                        const rate =
+                            Number(rawRate.replace(",", "."));
+
+                        item.tax_category =
+                            product.dataset.taxCategory || "";
+
+                        item.tax_exemption_reason_code =
+                            product.dataset.taxExemptionReasonCode || "";
 
                         if(
-                            item.tax === undefined ||
-                            item.tax === null
+                            rawRate !== "" &&
+                            Number.isFinite(rate) &&
+                            rate >= 0
                         ){
 
-                            item.tax =
-                                DEFAULT_TAX_RATE;
+                            item.tax = rate;
 
+                            return;
                         }
 
-                    });
+                    }
 
-                }else{
+                    if(
+                        item.tax === undefined ||
+                        item.tax === null ||
+                        !Number.isFinite(Number(item.tax)) ||
+                        Number(item.tax) < 0
+                    ){
 
-                    Object.keys(
-                        invoices[id].items
-                    ).forEach(function(pid){
+                        item.tax = DEFAULT_TAX_RATE;
 
-                        invoices[id].items[pid].tax =
-                            0;
+                    }
 
-                    });
-
-                }
-
+                });
                 renderInvoice(
                     Number(id)
                 );
@@ -2152,244 +2181,310 @@ function initializeProductSearch(){
 function initializeBarcodeScanner(){
 
     const barcodeInput =
-        document.getElementById(
-            "barcode-search"
-        );
-
+        document.getElementById("barcode-search");
 
     if(!barcodeInput){
-
         return;
-
     }
 
+    let scanTimer = null;
 
-    barcodeInput.addEventListener(
-        "keydown",
-        function(event){
+    const SCAN_DELAY = 300;
+
+    function processBarcode(){
+
+        clearTimeout(scanTimer);
+        scanTimer = null;
+
+        const barcode =
+            String(barcodeInput.value || "").trim();
+
+        if(!barcode){
+            return;
+        }
+
+        barcodeInput.value = "";
+
+        let product = null;
+        let weightedQuantity = null;
+
+        // البحث عن الباركود العادي
+
+        const cards =
+            document.querySelectorAll(".product-card");
+
+        for(const card of cards){
+
+            const cardBarcode =
+                String(card.dataset.barcode || "").trim();
+
+            if(cardBarcode && cardBarcode === barcode){
+
+                product = card;
+                break;
+
+            }
+
+        }
+
+        // البحث عن باركود الميزان
+
+        if(
+            !product &&
+            barcode.length === 13 &&
+            barcode.startsWith("20")
+        ){
+
+            const scaleCode =
+                barcode.substring(2, 7);
+
+            const weightPart =
+                barcode.substring(7, 12);
+
+            const parsedWeight =
+                Number(weightPart) / 1000;
 
             if(
-                event.key !== "Enter"
+                Number.isFinite(parsedWeight) &&
+                parsedWeight > 0
             ){
 
-                return;
+                for(const card of cards){
 
-            }
-
-
-            event.preventDefault();
-
-
-            const barcode =
-                String(
-                    this.value || ""
-                ).trim();
-
-
-            if(!barcode){
-
-                return;
-
-            }
-
-
-            let product = null;
-            let weightedQuantity = null;
-
-
-            /*
-             * =====================================================
-             * 1
-             * البحث أولاً عن الباركود العادي
-             *
-             * مهم:
-             * الباركود العادي قد يبدأ أيضاً بـ 20.
-             * لذلك نبحث عنه أولاً.
-             * =====================================================
-             */
-
-            document
-                .querySelectorAll(".product-card")
-                .forEach(function(card){
-
-                    if(product){
-
-                        return;
-
-                    }
-
-
-                    const cardBarcode =
+                    const cardScaleCode =
                         String(
-                            card.dataset.barcode || ""
+                            card.dataset.scaleCode || ""
                         ).trim();
 
-
                     if(
-                        cardBarcode &&
-                        cardBarcode === barcode
+                        cardScaleCode &&
+                        cardScaleCode === scaleCode
                     ){
 
                         product = card;
+                        weightedQuantity = parsedWeight;
+
+                        break;
 
                     }
-
-                });
-
-
-            /*
-             * =====================================================
-             * 2
-             * إذا لم نجد باركود عادي
-             * نجرب باركود الميزان
-             *
-             * مثال:
-             *
-             * 2001234012505
-             *
-             * 20    = نوع الباركود
-             * 01234 = كود الميزان
-             * 01250 = الوزن
-             * 5     = Check Digit
-             *
-             * 01250 / 1000 = 1.250 كجم
-             * =====================================================
-             */
-
-            if(
-                !product &&
-                barcode.length === 13 &&
-                barcode.startsWith("20")
-            ){
-
-                const scaleCode =
-                    barcode.substring(2, 7);
-
-
-                const weightPart =
-                    barcode.substring(7, 12);
-
-
-                const parsedWeight =
-                    Number(weightPart) / 1000;
-
-
-                if(
-                    Number.isFinite(parsedWeight) &&
-                    parsedWeight > 0
-                ){
-
-                    document
-                        .querySelectorAll(".product-card")
-                        .forEach(function(card){
-
-                            if(product){
-
-                                return;
-
-                            }
-
-
-                            const cardScaleCode =
-                                String(
-                                    card.dataset.scaleCode || ""
-                                ).trim();
-
-
-                            if(
-                                cardScaleCode &&
-                                cardScaleCode === scaleCode
-                            ){
-
-                                product = card;
-
-                                weightedQuantity =
-                                    parsedWeight;
-
-                            }
-
-                        });
 
                 }
 
             }
 
+        }
 
-            /*
-             * =====================================================
-             * 3
-             * المنتج غير موجود
-             * =====================================================
-             */
+        // المنتج غير موجود
 
-            if(!product){
+        if(!product){
 
-                alert(
-                    "لم يتم العثور على منتج بهذا الباركود أو كود الميزان: " +
-                    barcode
-                );
+            alert(
+                "لم يتم العثور على منتج بهذا الباركود أو كود الميزان: " +
+                barcode
+            );
 
+            barcodeInput.focus();
 
-                this.value = "";
+            return;
 
-                this.focus();
+        }
+
+        // إظهار المنتج
+
+        filterProductsBySearch(
+            product.dataset.id
+        );
+
+        // إضافة المنتج إلى الفاتورة
+
+        if(weightedQuantity !== null){
+
+            addProductToInvoice(
+                product,
+                weightedQuantity
+            );
+
+        }else{
+
+            addProductToInvoice(product);
+
+        }
+
+        barcodeInput.focus();
+
+    }
+
+    // القراءة التلقائية دون Enter
+
+    barcodeInput.addEventListener(
+        "input",
+        function(){
+
+            clearTimeout(scanTimer);
+
+            if(!barcodeInput.value.trim()){
+                return;
+            }
+
+            scanTimer = setTimeout(
+                processBarcode,
+                SCAN_DELAY
+            );
+
+        }
+    );
+
+    // دعم القارئ الذي يرسل Enter
+
+    barcodeInput.addEventListener(
+        "keydown",
+        function(event){
+
+            if(event.key !== "Enter"){
+                return;
+            }
+
+            event.preventDefault();
+
+            processBarcode();
+
+        }
+    );
+
+    // إلغاء القراءة المعلقة عند مغادرة الخانة
+
+    barcodeInput.addEventListener(
+        "blur",
+        function(){
+
+            clearTimeout(scanTimer);
+            scanTimer = null;
+
+        }
+    );
+    // استقبال الباركود من جميع أنحاء الصفحة
+
+    let globalBarcode = "";
+    let globalTimer = null;
+    let lastKeyTime = 0;
+
+    function resetGlobalBarcode(){
+
+        clearTimeout(globalTimer);
+
+        globalTimer = null;
+        globalBarcode = "";
+        lastKeyTime = 0;
+
+    }
+
+    function processGlobalBarcode(){
+
+        const barcode = globalBarcode.trim();
+
+        resetGlobalBarcode();
+
+        if(!barcode){
+            return;
+        }
+
+        barcodeInput.value = barcode;
+
+        processBarcode();
+
+    }
+
+    document.addEventListener(
+        "keydown",
+        function(event){
+
+            const target = event.target;
+
+            // حماية خانات الإدخال والبحث
+
+            if(
+                target.closest(
+                    "input, textarea, select, [contenteditable], .select2-container, .modal.show"
+                ) ||
+                document.querySelector(".modal.show") ||
+                document.querySelector(".select2-container--open")
+            ){
+
+                resetGlobalBarcode();
+                return;
+
+            }
+
+            if(
+                event.ctrlKey ||
+                event.altKey ||
+                event.metaKey ||
+                event.repeat ||
+                event.isComposing
+            ){
+
+                resetGlobalBarcode();
+                return;
+
+            }
+
+            if(event.key === "Enter"){
+
+                if(globalBarcode){
+
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    processGlobalBarcode();
+
+                }
 
                 return;
 
             }
 
+            if(event.key === "Shift"){
+                return;
+            }
 
-            /*
-             * =====================================================
-             * 4
-             * إظهار المنتج
-             * =====================================================
-             */
+            if(!/^[a-zA-Z0-9]$/.test(event.key)){
 
-            filterProductsBySearch(
-                product.dataset.id
-            );
-
-
-            /*
-             * =====================================================
-             * 5
-             * إضافة المنتج
-             * =====================================================
-             */
-
-            if(
-                weightedQuantity !== null
-            ){
-
-                addProductToInvoice(
-                    product,
-                    weightedQuantity
-                );
-
-            }else{
-
-                addProductToInvoice(
-                    product
-                );
+                resetGlobalBarcode();
+                return;
 
             }
 
+            const now = performance.now();
 
-            /*
-             * =====================================================
-             * 6
-             * تجهيز الماسح للمسح التالي
-             * =====================================================
-             */
+            if(now - lastKeyTime > 300){
 
-            this.value = "";
+                resetGlobalBarcode();
 
-            this.focus();
+            }
 
-        }
+            lastKeyTime = now;
+
+            globalBarcode += event.key;
+
+            event.preventDefault();
+
+            clearTimeout(globalTimer);
+
+            globalTimer = setTimeout(
+                processGlobalBarcode,
+                300
+            );
+
+        },
+        true
     );
 
+    window.addEventListener(
+        "blur",
+        resetGlobalBarcode
+    );
+
+    barcodeInput.focus();
 }
 
 /* =========================================================
@@ -2464,41 +2559,7 @@ function addProductToInvoice(
         !inv.items[pid]
     ){
 
-        let allowNegative =
-            false;
-
-
-        if(stock <= 0){
-
-            if(
-                !inv.negativeAlertShown[pid]
-            ){
-
-                const confirmNegative =
-                    confirm(
-
-                        `{% trans "Stock is lower than requested quantity for product" %} "${name}".\n{% trans "Allow negative stock?" %}`
-
-                    );
-
-
-                if(!confirmNegative){
-
-                    return;
-
-                }
-
-
-                inv.negativeAlertShown[pid] =
-                    true;
-
-                allowNegative =
-                    true;
-
-            }
-
-        }
-
+        let allowNegative = true;
 
         inv.items[pid] = {
 
@@ -2529,9 +2590,29 @@ qty:
 
             tax:
                 HAS_TAX_NUMBER
-                    ? DEFAULT_TAX_RATE
+                    ? (
+                        product.dataset.taxRate &&
+                        Number.isFinite(
+                            Number(
+                                product.dataset.taxRate.replace(",", ".")
+                            )
+                        )
+                            ? Number(
+                                product.dataset.taxRate.replace(",", ".")
+                            )
+                            : DEFAULT_TAX_RATE
+                    )
                     : 0,
 
+            tax_category:
+                HAS_TAX_NUMBER
+                    ? (product.dataset.taxCategory || "")
+                    : "",
+
+            tax_exemption_reason_code:
+                HAS_TAX_NUMBER
+                    ? (product.dataset.taxExemptionReasonCode || "")
+                    : "",
             allowNegative:
                 allowNegative
 
@@ -2824,9 +2905,9 @@ function renderInvoice(id){
                                     value="${taxRate}"
                                     min="0"
                                     step="any"
+                                    ${item.tax_category ? "readonly" : ""}
                                     onchange="setTax(${id}, '${pid}', this.value)"
                                 >
-
                             </td>
 
                           `
@@ -2955,6 +3036,14 @@ function setTax(
     value
 ){
 
+    if (
+        invoices[invoiceId] &&
+        invoices[invoiceId].items[pid] &&
+        invoices[invoiceId].items[pid].tax_category
+    ) {
+        renderInvoice(invoiceId);
+        return;
+    }
     if(
         !HAS_TAX_NUMBER
     ){

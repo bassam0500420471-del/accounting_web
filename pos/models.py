@@ -141,6 +141,20 @@ class InvoiceItem(models.Model):
         default=0
     )
 
+    tax_category = models.CharField(
+        max_length=1,
+        choices=Product.TAX_CATEGORY_CHOICES,
+        blank=True,
+        default="",
+        verbose_name="التصنيف الضريبي"
+    )
+
+    tax_exemption_reason_code = models.CharField(
+        max_length=50,
+        blank=True,
+        default="",
+        verbose_name="رمز السبب الضريبي"
+    )
     # ==========================================================
     # ✅ هذا هو الكود الذي يجب عليك إضافته داخل كلاس InvoiceItem
     # ==========================================================

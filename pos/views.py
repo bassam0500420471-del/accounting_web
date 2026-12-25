@@ -377,10 +377,23 @@ def pos_view(request):
     # -----------------------------------------------------
     # المنتجات
     # -----------------------------------------------------
+    from zatca.tax_rules import TAX_CATEGORIES
+
     products = Product.objects.filter(
         company=company
     )
 
+    for product in products:
+
+        tax_info = TAX_CATEGORIES.get(
+            product.tax_category or ""
+        )
+
+        product.pos_tax_rate = (
+            float(tax_info["rate"])
+            if tax_info is not None
+            else None
+        )
     # -----------------------------------------------------
     # التصنيفات
     # -----------------------------------------------------
@@ -508,7 +521,55 @@ def pos_save_invoice(request):
         # =================================================
         # حساب إجمالي الفاتورة
         # =================================================
+        from zatca.tax_rules import validate_tax_classification
+
+        resolved_tax_data = []
+
         for item_data in items:
+
+            product = get_object_or_404(
+                Product,
+                pk=int(item_data["product_id"]),
+                company=company
+            )
+
+            tax_category = ""
+            tax_exemption_reason_code = ""
+
+            if has_tax_number:
+
+                tax_data = validate_tax_classification(
+                    category=product.tax_category,
+                    reason_code=product.tax_exemption_reason_code,
+                    allow_empty=True
+                )
+
+                tax_category = tax_data["category"]
+
+                tax_exemption_reason_code = (
+                    tax_data["reason_code"]
+                )
+
+                if tax_category:
+
+                    tax = tax_data["rate"]
+
+                else:
+
+                    tax = Decimal(
+                        str(item_data.get("tax", 0))
+                    )
+
+            else:
+
+                tax = Decimal("0.00")
+
+            resolved_tax_data.append({
+                "product": product,
+                "tax": tax,
+                "tax_category": tax_category,
+                "tax_exemption_reason_code": tax_exemption_reason_code,
+            })
 
             price = Decimal(
                 str(
@@ -537,20 +598,6 @@ def pos_save_invoice(request):
                 )
             )
 
-            if has_tax_number:
-
-                tax = Decimal(
-                    str(
-                        item_data.get(
-                            "tax",
-                            0
-                        )
-                    )
-                )
-
-            else:
-
-                tax = Decimal("0.00")
 
             line_total = (
                 price * quantity
@@ -690,23 +737,19 @@ def pos_save_invoice(request):
             # =================================================
             # إنشاء عناصر الفاتورة
             # =================================================
-            for item_data in items:
+            for item_data, resolved in zip(
+                items, resolved_tax_data
+            ):
 
-                product_id = int(
-                    item_data[
-                        "product_id"
-                    ]
+                product = resolved["product"]
+
+                tax = resolved["tax"]
+
+                tax_category = resolved["tax_category"]
+
+                tax_exemption_reason_code = (
+                    resolved["tax_exemption_reason_code"]
                 )
-
-                product = get_object_or_404(
-
-                    Product,
-
-                    pk=product_id,
-
-                    company=company
-                )
-
                 quantity = Decimal(
                     str(
                         item_data.get(
@@ -741,21 +784,6 @@ def pos_save_invoice(request):
                     or "amount"
                 )
 
-                if has_tax_number:
-
-                    tax = Decimal(
-                        str(
-                            item_data.get(
-                                "tax",
-                                0
-                            )
-                        )
-                    )
-
-                else:
-
-
-                    tax = Decimal("0.00")
 
                 # -------------------------------------------------
                 # خصم المخزون عند الحفظ النهائي فقط
@@ -790,7 +818,13 @@ def pos_save_invoice(request):
 
                         discount_type=discount_type,
 
-                        tax=tax
+                        tax=tax,
+
+                        tax_category=tax_category,
+
+                        tax_exemption_reason_code=(
+                            tax_exemption_reason_code
+                        )
                     )
                 )
 

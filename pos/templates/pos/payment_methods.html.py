@@ -1,0 +1,913 @@
+BBBBBBB BBBBBBBBBBBBBBBBBB
+BBBB BBBB
+BBBB BBBBBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBBBBBB BB BBBBBBBBBBBBBBBB
+BBBBB BBBBB
+     gettext(u'إدارة طرق الدفع') 
+BBBBBBBB
+BBBBB BBBBBBB
+
+XXXX XXXXXXXXXXXXXXXXXXXXXX XXXXXXXXXXXXXXXXXXXX XXXXXX
+
+    XXXX XXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+        XXXX XXX XXXXXX XXX
+        XXXX XXXXXXXXXXXXXXXXXXXX
+
+            XXXXX
+XXXX
+    XX XXXXXXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXXXXXXX
+     gettext(u'إدارة طرق الدفع') 
+XXXXX
+
+XXX gettext(u'عرض وإدارة طرق الدفع والحسابات المحاسبية المرتبطة بها') XXXX
+            XXXXXX
+
+XX XXXXXXBBB BBBBBBBBBBBBBBX XXXXXXXXXXXXXXXX
+    XX XXXXXXXXXXXXXXX XXXXXXXXXXXXXXXXXXXX
+     gettext(u'العودة إلى نقاط البيع') 
+XXXX
+        XXXXXX
+
+        BB BBBBBBBB
+            BBB BBBBBBB BB BBBBBBBB
+                XXXX XXXXXXXXXXXXXXXXXXXXXXXX
+                    
+                XXXXXX
+            BBBBBB
+        BBBBB
+
+
+        XXXX XXXXXX XXXXX XXXXX XXX
+        BB BBBBBBBBB BB BBBBBBBB
+
+            XXXX XXXXXXXXXXXXXXXXXXXX
+
+                XXXX
+                    XX XXXXXXXXXXXXXXX XXXXXXXXXXXXXXXXXXXX
+                     gettext(u'تفاصيل طريقة الدفع') 
+                XXXXX
+
+                XXXX XXXXXXXXXXXXXXXXXXX
+                    XXXXXXXX gettext(u'اسم طريقة الدفع') XXXXXXXXX
+                    XXXXXXBBBBBBBBB BBBBBBBBBBBBBBBBBBBXXXXXXX
+                XXXXXX
+
+                XXXX XXXXXXXXXXXXXXXXXXX
+                    XXXXXXXX gettext(u'رقم الحساب') XXXXXXXXX
+                    XXXXXX
+                        BB BBBBBBBBBBBBBBBBBBBBBB
+                            FFFFFFFFFFF
+                        BBBB
+                            X
+                        BBBBB
+                    XXXXXXX
+                XXXXXX
+
+                XXXX XXXXXXXXXXXXXXXXXXX
+                    XXXXXXXX gettext(u'الحساب المحاسبي') XXXXXXXXX
+                    XXXXXX
+                        BB BBBBBBBBBBBBBBBBBBBBBB
+                            BBBBBBBBB BBBBBBBBBBBBBBBBBBBBBBBBBBB
+                        BBBB
+                             gettext(u'غير مرتبط بحساب') 
+                        BBBBB
+                    XXXXXXX
+                XXXXXX
+
+                XXXX XXXXXXXXXXXXXXXXXXXXXXX
+                    XX XXXXXXXXXXXXXXX
+                       XXXXXXBBB BBBBBBBBBBBBBBBBBBBBBBBBB BBBBBBBBBBBBBBBBBXX
+                        XX XXXXXXXXXXXXXXX XXXXXXXXXXXX
+                         gettext(u'تعديل') 
+                    XXXX
+
+                    XX XXXXXXXXXXXXXXXXXXXXX
+                       XXXXXXBBB BBBBBBBBBBBBBBBBBBBBBBBBBBXX
+                         gettext(u'العودة للقائمة') 
+                    XXXX
+                XXXXXX
+
+            XXXXXX
+
+        XXXX XXXXX XXXXX XXXXX XXX
+        BBBB BBBBBBBBB BB BBBBBB
+
+            XXXX XXXXXXXXXXXXXXXXXXXX
+
+                XXXX
+                    XX XXXXXXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXX
+                     gettext(u'تعديل طريقة الدفع') 
+                XXXXX
+
+                XXXXX XXXXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXXXXX
+                    BBBBBBBBBB
+
+                    XXXXXX XXXXXXXXXXXXXXXXXXXXXXXXXX
+                         gettext(u'اسم طريقة الدفع') 
+                    XXXXXXXX
+
+                    XXXXXX
+                        XXXXXXXXXXXXXXXXXXXXXXXX
+                        XXXXXXXXXXX
+                        XXXXXXXXXXX
+                        XXXXXXXX
+                        XXXXXXXXXXXXXXX
+                        XXXXXXXX
+                    X
+
+                    XXXXXXX gettext(u'الحساب المحاسبي المرتبط') XXXXXXXX
+
+XXXX XXXXXXXXXXXXXXXXXXXXX
+    BB BBBBBBBBBBBBBBBBBBBBBB
+        FFFFFFFFFFF
+        X BBBBBBBBB BBBBBBBBBBBBBBBBBBBBBBBBBBB
+    BBBB
+         gettext(u'لا يوجد حساب مرتبط') 
+    BBBBB
+XXXXXX
+                    XX XXXXXXXXXXXXXXXXXX
+                         gettext(u'يتم الحفاظ على الحساب المحاسبي الحالي لضمان سلامة القيود السابقة.') 
+                    XXXX
+
+                    XXXX XXXXXXXXXXXXXXXXXXXXXXX
+                        XXXXXXX XXXXXXXXXXXXX XXXXXXXXXXXXXXXX
+                            XX XXXXXXXXXXXXXXX XXXXXXXXXXXXXXXXXXXX
+                             gettext(u'حفظ التعديلات') 
+                        XXXXXXXXX
+
+                        XX XXXXXXXXXXXXXXXXXXXXX
+                           XXXXXXBBB BBBBBBBBBBBBBBBBBBBBBBBBBBXX
+                             gettext(u'إلغاء') 
+                        XXXX
+                    XXXXXX
+
+                XXXXXXX
+
+            XXXXXX
+
+
+        XXXX XXXXX XXX XXXXX XXX
+        BBBB
+
+            XXXX XXXXX XXX
+            XXXX XXXXXXXXXXXXXXXXXX
+
+                XXXXXX XXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+                    XXXXXXX
+
+                        XXX XXXXXXXXXXXXXXXXXXX
+
+                            XXXX
+                                XXXXXX
+                                    XXXXXXXXXXX
+                                    XXXXXXXXXXXXXXXXXXXX
+                                    XXXXXXXXXXXXX gettext(u'بحث بالرقم') X
+                                    XXXXXXXXXXXXXXX
+                                X
+                            XXXXX
+
+                            XXXX
+                                XXXXXX
+                                    XXXXXXXXXXX
+                                    XXXXXXXXXXXXXXXXXXXX
+                                    XXXXXXXXXXXXX gettext(u'بحث باسم الطريقة') X
+                                    XXXXXXXXXXXXXXX
+                                X
+                            XXXXX
+
+                            XXXX
+                                XXXXXX
+                                    XXXXXXXXXXX
+                                    XXXXXXXXXXXXXXXXXXXX
+                                    XXXXXXXXXXXXX gettext(u'بحث برقم الحساب') X
+                                    XXXXXXXXXXXXXXX
+                                X
+                            XXXXX
+
+                            XXXX
+                                XXXXXX
+                                    XXXXXXXXXXX
+                                    XXXXXXXXXXXXXXXXXXXX
+                                    XXXXXXXXXXXXX gettext(u'بحث بالحساب المحاسبي') X
+                                    XXXXXXXXXXXXXXX
+                                X
+                            XXXXX
+
+                            XXXXXXXXX
+
+                        XXXXX
+
+                        XXX XXXXXXXXXXXXXXXXXXX
+                            XXXXXXXXXX
+                            XXXX gettext(u'اسم طريقة الدفع') XXXXX
+XXXX gettext(u'رقم الحساب') XXXXX
+XXXX gettext(u'الحساب المحاسبي') XXXXX
+XXXX gettext(u'الإجراءات') XXXXX
+                        XXXXX
+
+                    XXXXXXXX
+
+                    XXXXXXX
+
+                        BBB BBBBBB BB BBBBBBBBBBBBBBB
+
+                            XXXX
+
+                                XXXX
+                                    XXXXX XXXXXXXXXXXXXXXXXXXX
+                                        
+                                    XXXXXXX
+                                XXXXX
+
+                                XXX XXXXXXXXXXXXXXXXXXXX
+                                    XX XXXXXXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXXX
+                                    FFFFFFFFFFFFFFFFFFFFF
+                                XXXXX
+
+                                XXXX
+                                    BB BBBBBBBBBBBBBB
+                                        XXXXX XXXXXXXXXXXXXXXXXXXXXX
+                                            FFFFFFFFFFF
+                                        XXXXXXX
+                                    BBBB
+                                        X
+                                    BBBBB
+                                XXXXX
+
+                                XXX XXXXXXXXXXXXXXXXXXXXX
+                                    BB BBBBBBBBBBBBBB
+                                        FFFFFFFFFFFFFFFFFFFFF
+                                    BBBB
+                                        XXX XXXXX XXXXX
+                                    BBBBB
+                                XXXXX
+
+                                XXXX
+
+                                    XXXX XXXXXXXXXXXXXXXXXXXXXXXXX
+
+                                        XXXXXXX
+                                            XXXXXXXXXXXXX
+                                            XXXXXXXXXXXXXXXXX XXXXXXXXXXXXXXX
+                                        X
+                                            XX XXXXXXXXXXXXXXX XXXXXXXXXXXXX
+                                             gettext(u'الإجراءات') 
+                                        XXXXXXXXX
+
+                                        XXX XXXXXXXXXXXXXXXXXXXX XXXXXXXXXXX XXXXXXXXXX
+
+                                            XXXX
+                                                XX
+                                                    XXXXXXXXXXXXXXXXXXXXX
+                                                    XXXXXXBBB BBBBBBBBBBBBBBBBBBBBBBBBBBB BBBBBBBBBX
+                                                X
+                                                    XX XXXXXXXXXXXXXXX XXXXXXXXXXXX
+                                                     gettext(u'عرض') 
+                                                XXXX
+                                            XXXXX
+
+                                            XXXX
+                                                XX
+                                                    XXXXXXXXXXXXXXXXXXXXX
+                                                    XXXXXXBBB BBBBBBBBBBBBBBBBBBBBBBBBB BBBBBBBBBX
+                                                X
+                                                    XX XXXXXXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXX
+                                                     gettext(u'تعديل') 
+                                                XXXX
+                                            XXXXX
+
+                                            XXXX
+                                                XXXXX
+                                                    XXXXXXXXXXXXX
+                                                    XXXXXXXXBBB BBBBBBBBBBBBBBBBBBBBBBBBBBB BBBBBBBBBX
+                                                    XXXXXXXXXXXXXXXX XXXXXXXXX gettext(u'هل أنت متأكد من حذف طريقة الدفع؟') XXXX
+                                                X
+                                                    BBBBBBBBBB
+
+                                                    XXXXXXX
+                                                        XXXXXXXXXXXXX
+                                                        XXXXXXXXXXXXXXXXXXXX XXXXXXXXXXXXXX
+                                                    X
+                                                        XX XXXXXXXXXXXXXXX XXXXXXXXXXXXXX
+                                                         gettext(u'حذف') 
+                                                    XXXXXXXXX
+                                                XXXXXXX
+                                            XXXXX
+
+                                        XXXXX
+
+                                    XXXXXX
+
+                                XXXXX
+
+                            XXXXX
+
+                        BBBBB
+
+                            XXXX
+                                XXX XXXXXXXXXXX XXXXXXXXXXXXXX
+                                    XX XXXXXXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXXXXXXX
+                                    XXXXX gettext(u'لا توجد طرق دفع مضافة حتى الآن') XXXXXX
+                                XXXXX
+                            XXXXX
+
+                        BBBBBB
+
+                    XXXXXXXX
+
+                XXXXXXXX
+
+            XXXXXX
+
+        BBBBB
+
+    XXXXXX
+
+XXXXXX
+
+
+XXXXXXX
+
+XX XXXXXXX XXXXXX XX
+
+XXXX X
+    XXXXXXXXXXX XXXXXXXX
+X
+
+XX XXXXXX XX
+
+XXXXXXXXXXXXXXXXXXXXX X
+    XXXXXXXXXX BB BBBBBBBBBBBBBBBB BB BBBBXXXBBBBXXXBBBBBX
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXXXXX XXXXXXXXX
+    XXXXXXXXXXX XXXXX
+    XXXXXXXX XXXXX
+X
+
+XX XXXXXXX XXXXXXXX XX
+
+XXXXXXXXXXXXXXXXXXXX X
+    XXXXXXXXXXX XXXXXX
+    XXXXXXXXXXXXXX XXXXX
+    XXXXXXXX XXXXX
+    XXXXXXXXXXX X XXXX XXXX XXXXXXXXXXXXXXXX
+X
+
+XX XXX XXXXXX XX
+
+XXXXXXXXXXXX X
+    XXXXXXXX XXXXX
+    XXXXXXXXXXXXXXXX XXXXXXXXXXXXXX
+    XXXXXXXXXXXX XXXXXXX
+    XXXX XXXXX
+    XXXXXXXXXXXXXX XXXXX
+X
+
+XXXXXXXXXXXX XX X
+    XXXXXXXXXXXX XXXX
+    XXXXXX XXXXX
+    XXXXXXXXXXXXXX XXXX
+X
+
+XXXXXXXXXXXX XX X X
+    XXXXXX XXXXX
+    XXXXXXXXXXXX XXXX
+X
+
+XXXXXXXXXXXX X X
+    XXXXXX XXXXX
+    XXXXXXX XX
+X
+
+XX XX XXXXXXX XXXX XXXX XXXXXXX XXXXXX XX
+
+XXXXXXXX X
+    XXXXXXXX XXXXXXXXXXXXX
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXX XXXXXX
+    XXXXXX XXXXXX
+    XXXXXXXX XXXX XXXXX
+    XXXXXXXXXXXXXX XXXXX
+    XXXXXXXXXXXXXXXX XXXXX
+    XXXXXXXXXXXX XXXX
+    XXXXXXX XX
+    XXXXXXXXXXX
+        X XXX XXXX XXXXXXXXXXXXXXXX
+        XXXXX X XXX XXX XXXXXXXXXXXXXXXXXXXXXX
+    XXXXXXXXXXX XXXX
+    XXXXXXX XXXXXXXX
+X
+
+XXXXXXXXXXXXXX X
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXX XXXXXX
+    XXXXXX XXXXXX
+    XXXXXXXXXX XXXXXXXXXXXXXXXXX
+    XXXXXXXXXXX X XXX XXXX XXXXXXXXXXXXXXXX
+X
+
+XX XX XXXXXX XXXXXXX XX
+
+XXXXXXXXXXXXXX X
+    XXXXXXXX XXXXXXXXXXXXX
+    XXXXXXXX XXXX XXXXX
+    XXXXXXXXXXXXXX XXXXX
+    XXXXXX XXXXX
+    XXXXXXXXXXXXXXXX XXXXX
+    XXXXXXXXXXXX XXXX
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXX XXXXXXXXX
+    XXXXXXX XXX XXXXX XXXXX
+    XXXXXXXXXXX X XXX XXX XXXXXXXXXXXXXXXX
+X
+
+XX XXXXXXX XX
+
+XXXXXXXXXXXXXXXX X
+    XXXXXXXX XXXX XXXXX
+    XXXXXXXXXXXXXX XXXXX
+    XXXXXXXXXXXXXX XXXXX
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXXXXX XXXXXXXXX
+    XXXXXX XXXXX
+    XXXXXXXXXXX X XXX XXX XXXXXXXXXXXXXXXX
+X
+
+XX XXXXX XXXXXX XX
+
+XXXXXXXXXX X
+    XXXXXXXXXXX XXXXX
+    XXXXXXXXXXXXXX XXXXX
+    XXXXXXXXXXX X XXX XXXX XXXXXXXXXXXXXXXX
+X
+
+XX XXXXXX XX
+
+XXXXXXXXXXXXXXXXXXXXX X
+    XXXXXX XXXXX
+    XXXXXXXXXXXXXXXX XXXXXXXXX
+    XXXXXXXXXXX XXXXXX
+X
+
+XX XX XXXXX XX
+
+XXXXXXXXXXX X
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXXXXX XXXXXX
+X
+
+XXXXXXXXXXX XX X
+    XXXXXXXX XXXXX
+    XXXXXXXXXXXXXX XXX XXXXX XXXXX
+X
+
+XXXXXXXXXXXXX X
+    XXXXXX XXXXX
+    XXXXXXXX XXX XXXXX
+    XXXXXXXXXXX XXXXXXX
+    XXXXXXX XXX XXXXX XXXXX
+    XXXXXXXXXXXXXX XXXX
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXX XXXXXXXXX
+    XXXXXX XXXXX
+    XXXXXXXXXXX
+        XXXXX X XXX XXX XXXXXXXXXXXXXXXX
+        X XXX XXX XXXXXXXXXXXXXXXX
+    XXXXXXXXXXX XXXX
+    XXXXXXXXXX XXXXX
+X
+
+XXXXXXXXXXXXXXXXXXX X
+    XXXXXXXX XXXXX
+    XXXXXXXXXXXXX XXXXX
+    XXXXXXXXXXX
+        X X X XXX XXXXXXXXXXXXXXXXXXXXXX
+        XXXXX X XXX XXX XXXXXXXXXXXXXXXX
+X
+
+XXXXXXXXXXXXXXXXXXXXXXXXXX X
+    XXXXXXXXXXX XXXXXXX
+    XXXXXX XXXXX
+X
+
+XX XXX XXXXXX XX
+
+XXXXXXXXXXX X
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXX XXXXX XXXXXX
+    XXXXXX XXXXXX
+X
+
+XXXXXXXXXXX XX X
+    XXXXXXXX XXXXX
+    XXXXXXXXXXXX XXXX
+    XXXXXXXXXXX XXXXXXX
+    XXXXXXXXXXXX XXXXXXX
+    XXXXXXXXXXXX X XXX XXX XXXXXXXXXXXXXXX
+X
+
+XX XXXXX XXXXXX XX
+
+XXXXXXXXXXXXXXXXXXXXX XX X
+    XXXXXXXX XXXXX
+    XXXXXXXXXXXXXX XXX XXXXX XXXXX
+    XXXXXXXXXXX XXXXXXX
+    XXXXXXXXXXXXXXX XXXXXXX
+    XXXXXX XXXXX
+X
+
+XX XXXXX XXXXX XXXXXXX XXXXXX XX
+
+XXXXXXXXXXXXXXXXXXXXX XXXXX XX X
+    XXXXXXXXXXX XXXX
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXX XXXXXXXXX
+X
+
+XXXXXXXXXXXXXXXXXXXXX XXXXX XXXXXXXX X
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXXXXX XXXXXX
+    XXXXXXXXXX XXXXXXXXXXXXXXXXX
+    XXXXXXXXXXX X XXX XXXX XXXXXXXXXXXXXXXX
+X
+
+XX XXX XXXXX XXXXX XX
+
+XXXXXXXXXXXX X
+    XXXXXXXXXXXX XXXX
+    XXXXXX XXXX XXXXXXXXXXX
+X
+
+XXXXXXXXXXXX X X
+    XXXXXX XXXXX
+    XXXXXXXXXXXX XXXX
+X
+
+XX XXXXXX XXXXXXXX XX
+
+XXXXXXXXXXXXX X
+    XXXXXXXXXXXX XXXX
+    XXXXXX XXXX XXXXXXXXXXX
+X
+
+XX XXX XXXXXX XX
+
+XXXXXXXXXXXXXX X
+    XXXXXXXX XXXXXXXXXXXXX
+    XXXXXXXX XXX XXXXX
+    XXXXXXXXXXXXXX XXXXX
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXX XXXXXXXXX
+    XXXXXX XXXXX
+    XXXXXXXXXX XXXXX
+    XXXXXXXXXXX
+        X XXX XXX XXXXXXXXXXXXXXXX
+        XXXXX X XXX XXX XXXXXXXXXXXXXXXXXXXXX
+X
+
+XX XXXXX XXXXXXXX XX
+
+XXXXXXXXXXXX X
+    XXXXXXXX XXXXXXXXXXXX
+    XXXXXXXXXXXX XXXXXXX
+    XXXXXXXXXXXXXXXX XXXXXXX
+    XXXXXXXXXX XXXXX
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXXXXX XXXXXXXXX
+    XXXXXXXX XXX XXXXX
+    XXXXXXXXXXXXXX XXXXX
+    XXXXXXXXXXXX XXXXX
+    XXXXXX XXXXX
+    XXXXXXXXXXX
+        X XXX XXX XXXXXXXXXXXXXXXX
+        XXXXX X XXX XXX XXXXXXXXXXXXXXXXXXXXX
+X
+
+XX XX XXXXXXXX XX
+
+XXXXXXXXXXX X
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXX XXXXXX
+    XXXXXX XXXXXX
+    XXXXXXX XX
+    XXXXXXXX XXX XXXXX
+    XXXXXXXXXXXXXX XXXXX
+    XXXXXXXXXXXX XXXX
+    XXXXXXXXXXX
+        X XXX XXX XXXXXXXXXXXXXXXX
+        XXXXX X XXX XXX XXXXXXXXXXXXXXXXXXXXXX
+    XXXXXXXXXXX XXXX
+    XXXXXXX XXXXXXXX
+    XXXXXXXXXXXX XXXXXXX
+X
+
+XXXXXXXXXXXXXXXXX X
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXX XXXXXX
+    XXXXXX XXXXXX
+    XXXXXXXXXX XXXXXXXXXXXXXXXXX
+    XXXXXXXXXXX X XXX XXXX XXXXXXXXXXXXXXXX
+X
+
+XX XXXXX XXXXXXXX XX
+
+XXXXXXXXXXXXXXXXX X
+    XXXXXXXXX XXXXXXXXX
+X
+
+XX XXXXXXX XXXXXXXX XX
+
+XXXXXXXXXXXX X
+    XXXXXXXX XXXXX
+    XXXXXXXXX XXXXX XXXXXXXXXXX
+    XXXXXXXXXX XXXXXX
+    XXXXXXXX XXXX
+    XXXXXXX X XXXXXXXXXXX
+    XXXXXXX XX
+    XXXXXXXXXXXXXX XXXXX
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXX XXXXXX
+    XXXXXXXXXXX
+        X XXXX XXXX XXXXXXXXXXXXXXXX
+        X XXX XXX XXXXXXXXXXXXXXXX
+        XXXXX X XXX XXX XXXXXXXXXXXXXXXXXXXXX
+    XXXXXXXX XXXXXXXXX XXXXXXXXXXX
+X
+
+XXXXXXXXXXXXXXXXXXXXXX X
+    XXXXXXXX XXXXX XXXXXXXXXXX
+X
+
+XX XXXXX XXXXXXX XX
+
+XXXXXXXXXXXX XXXXXXXXXXXXXX X
+    XXXXXXXX XXXXX
+    XXXXXXXXXXXX XXXXXXX
+    XXXXXXXXXXXXXXXX XXXXXXX
+    XXXX XXXXX
+    XXXXXX XXXXX
+    XXXXXXXX XXXX XXXXX
+    XXXXXXX XXX XX
+    XXXXXXX XX
+    XXXXXXXXXXXXXX XXXX
+    XXXXXX XXXXX
+    XXXXXXXXXX XXXXX
+    XXXXXXXXXXXX XXXX
+    XXXXXXXXXXXXXXXX XXXXX
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXX XXXXXX
+    XXXXXXXXXXX
+        X XXX XXX XXXXXXXXXXXXXXXX
+        XXXXX X XXX XXX XXXXXXXXXXXXXXXXXXXXX
+    XXXXXXXXXXX XXXX
+    XXXXXXX XXXXXXXX
+X
+
+XXXXXXXXXXXX XXXXXXXXXXXXXXXXXXXX X
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXX XXXXXXXXX
+    XXXXXX XXXXX
+    XXXXXXXXXX XXXXXXXXXXXXXXXXX
+    XXXXXXXXXXX X XXX XXX XXXXXXXXXXXXXXXX
+X
+
+XXXXXXXXXXXX XXXXXXXXXXXXXX X X
+    XXXXXX XXXXX
+    XXXXXXXXXXX XXXXXXX
+    XXXXXX XXXXX
+X
+
+XXXXXXXXXXXX XXXXXXXXXXXXXXXXXXXX X X
+    XXXXXX XXXXX
+X
+
+XX XXX XX
+
+XXXXXXXXXXXX XXXXXXXXXXXXXX X
+    XXXXXX XXXXX
+X
+
+XXXXXXXXXXXX XXXXXXXXXXXXXXXXXXXX X
+    XXXXXX XXXXX
+X
+
+XX XXXXXXX XX
+
+XXXXXXXXXXXX X
+    XXXXXXXX XXXXX
+    XXXXXXXXXXXXXX XXXXX
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXX XXXXXXXXX
+    XXXXXXXXXXX
+        X XXX XXXX XXXXXXXXXXXXXXXX
+        XXXXX X XXX XXX XXXXX
+X
+
+XXXXXXXXXXXX XX X
+    XXXXXX XXXXX
+    XXXXXXXXXXXX XXXX
+    XXXXXXXXXXXXXX XXXXX
+X
+
+XXXXXXXXXXX X
+    XXXXXXXX XXXXX
+    XXXXXXXXXXXXXXXX XXXXXXXXXXXXXX
+    XXXX XXXXX
+    XXXXXXXX XXXXX
+    XXXXXXXXXXXXXX XXXXX
+    XXXXXXXXXXXXXX XXXXX
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXXXXX XXXXXXXXX
+X
+
+XXXXXXXXXXX XXXXXX X
+    XXXXXX XXXXX
+X
+
+XXXXXXXXXXX XXXX X
+    XXXXXX XXXXX
+X
+
+XXXXXXXXXXXXXXX X
+    XXXXXXXX XXXXX
+    XXXXXXXXXX XXXXX
+    XXXX XXXXX
+    XXXXXXXXXXX XXXXX
+X
+
+XXXXXXXXXXXXXXXXXX XXXXX X
+    XXXXXXXX XXXXXX
+    XXXXXXX XXXX X XXXX
+    XXXXXX XXXXX
+    XXXXXXXXXXXX XXXX
+X
+
+XXXXXXXXXXXXXXXXXX XXXXX X
+    XXXXXX XXXXX
+    XXXXXXXXXX XXXXXX
+    XXXXXXXX XXXXX
+    XXXXXXX XXX XXXXX XXXXX
+    XXXXXXXXXXXXXX XXXX
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXX XXXXXX
+    XXXXXXXXXXX XXXXX X XXX XXX XXXXXXXXXXXXXXXX
+X
+
+XXXXXXXXXXXXX X
+    XXXXXXXXXX XXXXXX
+    XXXXXXXX XXXXX
+    XXXXXXXXXXXXXX XXXX
+    XXXXXXXXXXX XXXXXXXXXXXXXXXXXXXXXXX XXXXX XXXXXX
+X
+
+XXXXXXXXXX X
+    XXXXXX XXXXX
+    XXXXXXXXXXX XXXXX
+X
+
+XX XXXXXXX XXXXXXX XX
+
+XXXXXX X
+    XXXXXXXX XXXX XXXXXXXXXXX
+    XXXXXX XXXX XXXXXXXXXXX
+    XXXXXXXXXX XXXXX
+X
+
+XXXXXX X X
+    XXXXXXXX XXXXXX
+    XXXXXXXXXX XXXXX
+    XXXXXXXXXXXXXX XXXXX
+    XXXXXX XXXXX
+X
+
+XX XXXXXXX XXXXXXX XX
+
+XXXXXX XXXXXXXXXXX XXXXXX X
+    XXXXXXXXXXXXXXXXXXXXX X
+        XXXXXXXX XXXXX
+    X
+
+    XXXXXXXXXXXXXXXXXXXX X
+        XXXXXXXX XXXXX
+    X
+
+    XXXXXXXXXXXX X
+        XXXXXXXXXXXXXXX XXXXXXX
+        XXXXXXXXXXXX XXXXXXXX
+        XXXXXXXXXXX XXXXXXX
+    X
+
+    XXXXXXXXXXXX XXXXXXXX X
+        XXXXXXXXXXX XXXXXXX
+    X
+
+    XXXXXXXXXXXXXXXXXXXXX X
+        XXXXXXXXXX XXXXXX
+    X
+
+    XXXXXXXXXXX X
+        XXXXXXXXXXXXXXX XXXXXXX
+    X
+X
+
+XXXXXXXX
+
+
+XXXXXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX XXXXXXXX XX X
+
+    XX XXXXX XXXX XXXXXX XX
+    XXXXX XXXXXXXXXXXX X XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+    XXXXX XXXXXXXXX X XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX XXXXX XXXXX
+
+    XXXXXXXXXXXXXXXXXXXXXXXXXXXXX XXXXXXX X
+        XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX XXXXXXXX XX X
+            XXXXX XXXXX X XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+            XXXXX XXXXXXXXXXX X XXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+            XXXXXXXXXXXXXXXXXXXXXXXXXX XXXXX X
+                XXXXX XXXXX X XXXXXXXXXXXXXXXXXXXXXXXXXXX
+                XXXXX XXXX X XXXXXXXXXXXXXXXXXXX
+
+                XX XXXXXXX XXXXXXX
+
+                XXXXXXXXXXXXXXXXX X
+                    XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX X XX X XXXXXXX
+            XXX
+        XXX
+    XXX
+
+    XX XXXXX XXXXXXXXX XXXXX XXX XXXX XXXXXX XXXXX XXXX XXXXXX XX
+    XXX XXXXXXXXXX X XXXXX
+    XXX XXXXXXXXXXXX X XXXXX
+
+    XXXXXXXX XXXXXXXXXXXXXXXXXX X
+        XX XXXXXXXXXXXXX XXXXXXX
+
+        XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+        XX XXXXXXXXXXXXXX X
+            XXXXX XXXXXXXXXXXXXXXX X XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+            XX XXXXXXXXXXXXXXXXXX X
+                XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+            X
+        X
+
+        XXXXXXXXXXXXXXXXXXXX X XXX
+        XXXXXXXXXXXXXXXXXXXXX X XXX
+        XXXXXXXXXXXXXXXXXXXXXX X XXX
+        XXXXXXXXXXXXXXXXXXXXXXX X XXX
+        XXXXXXXXXXXXXXXXXXXXXXXXXX X XXX
+
+        XXXXXXXXXX X XXXXX
+        XXXXXXXXXXXX X XXXXX
+    X
+
+    XXXXXXXX XXXXXXXXXXXXXXXXXXXXX X
+        XX XXXXXXXXXXXX XX XXXXXXXXXXXXXX XXXXXXX
+
+        XXXXX XXXX X XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+        XXXXX XXXXXXXXXX X XXXXXXXXXXXXXXXXXXXXXXXX
+        XXXXX XXXXXXXXX X XXXXXXXXXXXXXXXXXXXXXXX
+        XXXXX XXX X XX
+
+        XXX XXX X XXXXXXXX X XXXXXXXXXX X XXXX
+        XXX XXXX X XXXXXXXXX X XXXXXXXXXXX X XXXXXXXXXX X XX
+
+        XX XXXX X XX XXX X XX
+        XX XXXXX X XXXXXXXXX X XXXXXXXXXXXXXXXXX X XX X
+            XXXX X XXXXXXXXXXXXXXXXX X XXXXXXXXX X XX
+        X
+        XX XXXXX X XX XXXX X XX
+
+        XXXXXXXXXXXXXXXXXXXX X XXX X XXXXX
+        XXXXXXXXXXXXXXXXXXXXX X XXXX X XXXXX
+        XXXXXXXXXXXXXXXXXXXXXX X XXXXXXX
+        XXXXXXXXXXXXXXXXXXXXXXX X XXXXXXX
+        XXXXXXXXXXXXXXXXXXXXXXXXXX X XXXXXXX
+    X
+
+    XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX XXXXXXXX X
+        XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX XXXXXXXX XXXXXXX X
+            XXXXXXXXXXXXXXXXXXXXXXX
+            XXXXXXXXXXXXXXXXXXXXXXXX
+
+            XXXXX XXXXXXXX X XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+            XXXXX XXXX X XXXXXXXX
+                X XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+                X XXXXX
+
+            XX XXXXXXX XXXXXXX
+
+            XX XXXXXXXXXXX XXX XXXX XX XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX X
+                XXXXXXXXXXXXXXXXXXX
+                XXXXXXX
+            X
+
+            XXXXXXXXXXXXXXXXXXX
+
+            XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+            XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+
+            XXXXXXXXXX X XXXXX
+            XXXXXXXXXXXX X XXXXX
+
+            XXXXXXXXXXXXXXXXXXXXXX
+        XXX
+    XXX
+
+    XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX XXXXXXXX XX X
+        XXXXXXXXXXXXXXXXXXX
+    XXX
+
+    XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX XXXXXXXXXXXXXXXXXXXX XXXXXX
+
+    XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX XXXXXXXXXXXXXXXXXX
+
+XXX
+XXXXXXXXX
+
+BBBBBBBB
