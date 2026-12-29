@@ -24,7 +24,24 @@ from .models import (
 from django.db.models.deletion import ProtectedError
 from django.db import IntegrityError
 
+from zatca.tax_rules import (
+    validate_tax_classification,
+    TAX_EXEMPTION_REASONS,
+)
 
+
+def _get_product_tax_data(data):
+
+    result = validate_tax_classification(
+        category=data.get("tax_category"),
+        reason_code=data.get("tax_exemption_reason_code"),
+        allow_empty=True,
+    )
+
+    return {
+        "tax_category": result["category"],
+        "tax_exemption_reason_code": result["reason_code"],
+    }
 # ================================
 #   قائمة المنتجات
 # ================================
@@ -144,10 +161,32 @@ def product_add(request):
                         "products": products,
                         "accounts": accounts,
                         "categories": categories,
+                        "tax_exemption_reasons": TAX_EXEMPTION_REASONS,
                     }
                 )
 
+        # ==========================================
+        # التحقق من البيانات الضريبية
+        # ==========================================
 
+        try:
+            tax_data = _get_product_tax_data(request.POST)
+
+        except ValueError as e:
+
+            messages.error(request, str(e))
+
+            return render(
+                request,
+                "products/product_form.html",
+                {
+                    "products": products,
+                    "accounts": accounts,
+                    "categories": categories,
+                    "tax_exemption_reasons": TAX_EXEMPTION_REASONS,
+                },
+                status=400,
+            )
         product = Product.objects.create(
 
             company=request.company,
@@ -158,7 +197,11 @@ def product_add(request):
 
             barcode=barcode,
             category=category,
+            tax_category=tax_data["tax_category"],
 
+            tax_exemption_reason_code=(
+                tax_data["tax_exemption_reason_code"]
+            ),
             purchase_price=(
                 request.POST.get("purchase_price")
                 or 0
@@ -296,6 +339,7 @@ def product_add(request):
             "products": products,
             "accounts": accounts,
             "categories": categories,
+            "tax_exemption_reasons": TAX_EXEMPTION_REASONS,
         }
     )
 
@@ -336,7 +380,43 @@ def product_edit(request, pk):
     )
 
     if request.method == "POST":
+        # ==========================================
+        # التحقق من البيانات الضريبية
+        # ==========================================
 
+        if "tax_category" in request.POST:
+
+            try:
+                tax_data = _get_product_tax_data(request.POST)
+
+            except ValueError as e:
+
+                messages.error(request, str(e))
+
+                return render(
+                    request,
+                    "products/product_form.html",
+                    {
+                        "product": product,
+                        "products": products,
+                        "accounts": accounts,
+                        "categories": categories,
+                        "tax_exemption_reasons": TAX_EXEMPTION_REASONS,
+                        "components": BundleComponent.objects.filter(
+                            product=product
+                        ),
+                        "gallery_images": ProductImage.objects.filter(
+                            product=product
+                        ).order_by("sort_order", "id"),
+                    },
+                    status=400,
+                )
+
+            product.tax_category = tax_data["tax_category"]
+
+            product.tax_exemption_reason_code = (
+                tax_data["tax_exemption_reason_code"]
+            )
         # ==========================================
         # البيانات الأساسية
         # ==========================================
@@ -380,6 +460,7 @@ def product_edit(request, pk):
                         ),
                         "accounts": accounts,
                         "categories": categories,
+                        "tax_exemption_reasons": TAX_EXEMPTION_REASONS,
                         "gallery_images": ProductImage.objects.filter(
                             product=product
                         ).order_by(
@@ -667,6 +748,7 @@ def product_edit(request, pk):
             "accounts": accounts,
 
             "categories": categories,
+            "tax_exemption_reasons": TAX_EXEMPTION_REASONS,
 
             "gallery_images": gallery_images,
         }
@@ -789,13 +871,34 @@ def search_products(request):
 
     products = products[:20]
 
-    results = [{
-        "id": p.id,
-        "name": p.name,
-        "barcode": p.barcode,
-        "price": float(p.sale_price or 0),
-    } for p in products]
+    from zatca.tax_rules import TAX_CATEGORIES
 
+    results = []
+
+    for p in products:
+
+        tax_category = p.tax_category or ""
+
+        tax_info = TAX_CATEGORIES.get(tax_category)
+
+        results.append({
+            "id": p.id,
+            "name": p.name,
+            "barcode": p.barcode,
+            "price": float(p.sale_price or 0),
+
+            "tax_category": tax_category,
+
+            "tax_exemption_reason_code": (
+                p.tax_exemption_reason_code or ""
+            ),
+
+            "tax_rate": (
+                float(tax_info["rate"])
+                if tax_info is not None
+                else None
+            ),
+        })
     return JsonResponse(
         results,
         safe=False

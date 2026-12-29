@@ -147,7 +147,31 @@ class Product(models.Model):
         decimal_places=2,
         default=0,
     )
+    # =====================================================
+    # Tax classification
+    # =====================================================
 
+    TAX_CATEGORY_CHOICES = (
+        ("S", "خاضع للضريبة بالنسبة الأساسية"),
+        ("Z", "خاضع للضريبة بنسبة صفر"),
+        ("E", "معفى من الضريبة"),
+        ("O", "خارج نطاق الضريبة"),
+    )
+
+    tax_category = models.CharField(
+        max_length=1,
+        choices=TAX_CATEGORY_CHOICES,
+        blank=True,
+        default="",
+        verbose_name="التصنيف الضريبي",
+    )
+
+    tax_exemption_reason_code = models.CharField(
+        max_length=50,
+        blank=True,
+        default="",
+        verbose_name="رمز السبب الضريبي",
+    )
     min_stock = models.DecimalField(
         max_digits=10,
         decimal_places=2,

@@ -420,3 +420,180 @@ def decode_qr_data(qr_data: str) -> dict[int, str]:
         index += length
 
     return result
+# PHASE 2 SIGNED DOCUMENT QR
+def _encode_binary_tlv(tag, value):
+    if not isinstance(value, bytes):
+        raise TypeError("Binary TLV value must be bytes.")
+    if not 1 <= tag <= 255:
+        raise ValueError("Invalid TLV tag.")
+    if not 1 <= len(value) <= 255:
+        raise ValueError("Invalid TLV value length.")
+    return bytes([tag, len(value)]) + value
+def _parse_phase2_xml(xml):
+    from lxml import etree
+    if isinstance(xml, str):
+        xml = xml.encode("utf-8")
+    return etree.fromstring(
+        xml,
+        parser=etree.XMLParser(
+            resolve_entities=False,
+            no_network=True,
+            remove_blank_text=False,
+        ),
+    )
+def _required_xml_text(root, path):
+    value = (root.findtext(path) or "").strip()
+    if not value:
+        raise ValueError(f"Missing XML field: {path}")
+    return value
+def generate_phase2_qr_from_signed_xml(xml):
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo
+    from cryptography import x509
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from zatca.services.hash_service import calculate_invoice_hash
+    from zatca.services.signature_service import (
+        verify_invoice_signature,
+    )
+    if not verify_invoice_signature(xml):
+        raise ValueError("Invalid XML signature.")
+    root = _parse_phase2_xml(xml)
+    type_node = root.find("{*}InvoiceTypeCode")
+    if type_node is None or type_node.get("name") != "0200000":
+        raise ValueError(
+            "Local QR generation requires a simplified document."
+        )
+    if type_node.text not in ("388", "381", "383"):
+        raise ValueError("Unsupported document type.")
+    seller = root.find(
+        "{*}AccountingSupplierParty/{*}Party"
+    )
+    if seller is None:
+        raise ValueError("Seller data is missing.")
+    seller_name = _required_xml_text(
+        seller,
+        "{*}PartyLegalEntity/{*}RegistrationName"
+    )
+    vat_number = _required_xml_text(
+        seller,
+        "{*}PartyTaxScheme/{*}CompanyID"
+    )
+    issue_date = _required_xml_text(root, "{*}IssueDate")
+    issue_time = _required_xml_text(root, "{*}IssueTime")
+    timestamp = f"{issue_date}T{issue_time}"
+    invoice_total = _required_xml_text(
+        root,
+        "{*}LegalMonetaryTotal/{*}TaxInclusiveAmount"
+    )
+    vat_total = _required_xml_text(
+        root,
+        "{*}TaxTotal/{*}TaxAmount"
+    )
+    signatures = root.xpath(
+        ".//*[local-name()='UBLDocumentSignatures']"
+        "//*[local-name()='Signature']"
+    )
+    if len(signatures) != 1:
+        raise ValueError("Expected one digital signature.")
+    signature = signatures[0]
+    signature_value = _required_xml_text(
+        signature,
+        "{*}SignatureValue"
+    )
+    certificate_value = _required_xml_text(
+        signature,
+        "{*}KeyInfo/{*}X509Data/{*}X509Certificate"
+    )
+    invoice_hash = base64.b64decode(
+        calculate_invoice_hash(xml),
+        validate=True,
+    )
+    if len(invoice_hash) != 32:
+        raise ValueError("Invalid SHA-256 hash length.")
+    signature_bytes = base64.b64decode(
+        signature_value,
+        validate=True,
+    )
+    from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
+    decode_dss_signature(signature_bytes)
+    certificate = x509.load_der_x509_certificate(
+        base64.b64decode(
+            "".join(certificate_value.split()),
+            validate=True,
+        )
+    )
+    public_key = certificate.public_key()
+    if not isinstance(public_key, ec.EllipticCurvePublicKey):
+        raise ValueError("Expected EC public key.")
+    if public_key.curve.name != "secp256k1":
+        raise ValueError("Expected secp256k1 public key.")
+    public_key_bytes = public_key.public_bytes(
+        serialization.Encoding.DER,
+        serialization.PublicFormat.SubjectPublicKeyInfo,
+    )
+    tlv = build_tlv(
+        seller_name,
+        vat_number,
+        timestamp,
+        invoice_total,
+        vat_total,
+    )
+    tlv += _encode_binary_tlv(6, base64.b64encode(invoice_hash))
+    tlv += _encode_binary_tlv(7, signature_value.encode("ascii"))
+    tlv += _encode_binary_tlv(8, public_key_bytes)
+    tlv += _encode_binary_tlv(9, certificate.signature)
+    qr = base64.b64encode(tlv).decode("ascii")
+    if len(qr) > 700:
+        raise ValueError("Phase 2 QR exceeds 700 characters.")
+    return qr
+def decode_phase2_qr(qr):
+    raw = base64.b64decode(qr, validate=True)
+    tags = {}
+    position = 0
+    while position < len(raw):
+        if position + 2 > len(raw):
+            raise ValueError("Invalid TLV header.")
+        tag = raw[position]
+        length = raw[position + 1]
+        position += 2
+        if tag in tags or not length:
+            raise ValueError("Invalid TLV field.")
+        if position + length > len(raw):
+            raise ValueError("Invalid TLV length.")
+        tags[tag] = raw[position:position + length]
+        position += length
+    if list(tags) != list(range(1, 10)):
+        raise ValueError("Expected QR tags 1 through 9.")
+    return tags
+def attach_phase2_qr_to_signed_xml(xml):
+    from lxml import etree
+    from zatca.services.hash_service import (
+        calculate_invoice_hash,
+    )
+    from zatca.services.signature_service import (
+        verify_invoice_signature,
+    )
+    original_hash = calculate_invoice_hash(xml)
+    qr = generate_phase2_qr_from_signed_xml(xml)
+    root = _parse_phase2_xml(xml)
+    nodes = root.xpath(
+        "./*[local-name()='AdditionalDocumentReference']"
+        "[*[local-name()='ID']='QR']"
+        "/*[local-name()='Attachment']"
+        "/*[local-name()='EmbeddedDocumentBinaryObject']"
+    )
+    if len(nodes) != 1:
+        raise ValueError("QR placeholder is missing or duplicated.")
+    nodes[0].text = qr
+    result = etree.tostring(
+        root,
+        encoding="utf-8",
+        xml_declaration=True,
+    )
+    if calculate_invoice_hash(result) != original_hash:
+        raise ValueError("Invoice hash changed after inserting QR.")
+    if not verify_invoice_signature(result):
+        raise ValueError("Signature invalid after inserting QR.")
+    return result
+

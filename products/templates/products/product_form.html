@@ -785,7 +785,173 @@
 
             </div>
 
+            <!-- =================================================
+                 البيانات الضريبية
+            ================================================== -->
 
+            <div class="row mb-4">
+
+                <div class="col-12 mb-3">
+                    <h5 class="border-bottom pb-2">
+                        {% trans "Tax Information" %}
+                    </h5>
+                </div>
+
+                <div class="col-md-6 text-end">
+
+                    <label class="form-label"
+                           for="tax_category">
+                        {% trans "Tax Category" %}
+                    </label>
+
+                    <select name="tax_category"
+                            id="tax_category"
+                            class="form-select">
+
+                        <option value="">
+                            {% trans "Not Specified" %}
+                        </option>
+
+                        <option value="S"
+                            {% if product.tax_category == "S" %}selected{% endif %}>
+                            {% trans "Standard Rated" %} (15%)
+                        </option>
+
+                        <option value="Z"
+                            {% if product.tax_category == "Z" %}selected{% endif %}>
+                            {% trans "Zero Rated" %} (0%)
+                        </option>
+
+                        <option value="E"
+                            {% if product.tax_category == "E" %}selected{% endif %}>
+                            {% trans "VAT Exempt" %}
+                        </option>
+
+                        <option value="O"
+                            {% if product.tax_category == "O" %}selected{% endif %}>
+                            {% trans "Outside VAT Scope" %}
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-6 text-end"
+                     id="tax_reason_container"
+                     hidden>
+
+                    <label class="form-label"
+                           for="tax_exemption_reason_code">
+                        {% trans "Tax Exemption Reason Code" %}
+                    </label>
+
+                    <select
+                        name="tax_exemption_reason_code"
+                        id="tax_exemption_reason_code"
+                        class="form-select"
+                        data-saved-reason="{{ product.tax_exemption_reason_code|default:'' }}"
+                        data-placeholder="{% trans 'Select Tax Exemption Reason' %}"
+                        disabled>
+
+                        <option value="">
+                            {% trans "Select Tax Exemption Reason" %}
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+            {{ tax_exemption_reasons|json_script:"product-tax-reasons-data" }}
+
+            <script>
+                (function () {
+
+                    const category = document.getElementById(
+                        "tax_category"
+                    );
+
+                    const reasonContainer = document.getElementById(
+                        "tax_reason_container"
+                    );
+
+                    const reason = document.getElementById(
+                        "tax_exemption_reason_code"
+                    );
+
+                    const reasonsData = JSON.parse(
+                        document.getElementById(
+                            "product-tax-reasons-data"
+                        ).textContent
+                    );
+
+                    function updateTaxFields(savedReason = "") {
+
+                        const selectedCategory = category.value;
+
+                        const showReason = [
+                            "Z", "E", "O"
+                        ].includes(selectedCategory);
+
+                        reasonContainer.hidden = !showReason;
+                        reason.disabled = !showReason;
+                        reason.required = showReason;
+
+                        reason.replaceChildren(
+                            new Option(
+                                reason.dataset.placeholder,
+                                ""
+                            )
+                        );
+
+                        if (!showReason) {
+                            return;
+                        }
+
+                        const availableReasons =
+                            reasonsData[selectedCategory] || {};
+
+                        Object.entries(availableReasons).forEach(
+                            function ([code, label]) {
+
+                                const isSelected = code === savedReason;
+
+                                reason.add(
+                                    new Option(
+                                        label,
+                                        code,
+                                        isSelected,
+                                        isSelected
+                                    )
+                                );
+
+                            }
+                        );
+                        if (
+                            Object.prototype.hasOwnProperty.call(
+                                availableReasons,
+                                savedReason
+                            )
+                        ) {
+                            reason.value = savedReason;
+                        }
+
+                    }
+
+                    category.addEventListener(
+                        "change",
+                        function () {
+                            updateTaxFields();
+                        }
+                    );
+
+                    updateTaxFields(
+                        reason.dataset.savedReason || ""
+                    );
+
+                })();
+            </script>
             <!-- =================================================
                  المخزون
             ================================================== -->

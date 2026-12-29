@@ -1,8 +1,53 @@
 from django import forms
+from django.core.validators import RegexValidator
 from .models import Customer
 
 
 class CustomerForm(forms.ModelForm):
+
+    building_no = forms.CharField(
+        label="رقم المبنى",
+        required=False,
+        max_length=4,
+        validators=[
+            RegexValidator(
+                regex=r"^[0-9]{4}$",
+                message="رقم المبنى يجب أن يتكون من أربعة أرقام."
+            )
+        ],
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "inputmode": "numeric",
+            "maxlength": "4"
+        })
+    )
+
+    district = forms.CharField(
+        label="الحي",
+        required=False,
+        max_length=100,
+        widget=forms.TextInput(attrs={
+            "class": "form-control"
+        })
+    )
+
+    additional_no = forms.CharField(
+        label="الرقم الإضافي",
+        required=False,
+        max_length=4,
+        validators=[
+            RegexValidator(
+                regex=r"^[0-9]{4}$",
+                message="الرقم الإضافي يجب أن يتكون من أربعة أرقام."
+            )
+        ],
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "inputmode": "numeric",
+            "maxlength": "4"
+        })
+    )
+
     class Meta:
         model = Customer
         exclude = ["company", "account"]

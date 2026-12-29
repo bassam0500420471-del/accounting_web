@@ -3347,6 +3347,10 @@ def create_return(
 
                     product=
                         item.product,
+                    tax_category=item.tax_category or "",
+                    tax_exemption_reason_code=(
+                        item.tax_exemption_reason_code or ""
+                    ),
 
                     qty_return=
                         qty,

@@ -1,4 +1,5 @@
-﻿
+
+from .storage import get_zatca_storage_root
 import os
 import uuid
 
@@ -71,7 +72,7 @@ def start_onboarding(company, force_regenerate=False):
     environment_folder = environment_paths[environment]
 
     zatca_folder = os.path.join(
-        settings.MEDIA_ROOT,
+        get_zatca_storage_root(),
         "zatca",
         f"company_{company.id}",
         environment_folder,
@@ -254,7 +255,7 @@ def start_onboarding(company, force_regenerate=False):
             common_name=f"ERP-Django-{device_uuid}",
             vat_number=tax_number,
             commercial_number=commercial_number,
-            media_root=settings.MEDIA_ROOT,
+            media_root=get_zatca_storage_root(),
             organization_unit=organization_unit,
             country="SA",
             invoice_type="1100",

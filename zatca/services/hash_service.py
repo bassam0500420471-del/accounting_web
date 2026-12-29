@@ -110,6 +110,12 @@ def _remove_ubl_extensions(root):
         parent = node.getparent()
 
         if parent is not None:
+            if node.tail:
+                previous = node.getprevious()
+                if previous is not None:
+                    previous.tail = (previous.tail or "") + node.tail
+                else:
+                    parent.text = (parent.text or "") + node.tail
             parent.remove(node)
 
 
@@ -140,6 +146,12 @@ def _remove_qr_reference(root):
         parent = node.getparent()
 
         if parent is not None:
+            if node.tail:
+                previous = node.getprevious()
+                if previous is not None:
+                    previous.tail = (previous.tail or "") + node.tail
+                else:
+                    parent.text = (parent.text or "") + node.tail
             parent.remove(node)
 
 
@@ -165,6 +177,12 @@ def _remove_signature(root):
         parent = node.getparent()
 
         if parent is not None:
+            if node.tail:
+                previous = node.getprevious()
+                if previous is not None:
+                    previous.tail = (previous.tail or "") + node.tail
+                else:
+                    parent.text = (parent.text or "") + node.tail
             parent.remove(node)
 
 

@@ -99,7 +99,30 @@ class Customer(models.Model):
         blank=True,
         null=True
     )
+    # =====================
+    # العنوان الوطني
+    # =====================
 
+    building_no = models.CharField(
+        max_length=4,
+        blank=True,
+        null=True,
+        verbose_name="رقم المبنى"
+    )
+
+    district = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        verbose_name="الحي"
+    )
+
+    additional_no = models.CharField(
+        max_length=4,
+        blank=True,
+        null=True,
+        verbose_name="الرقم الإضافي"
+    )
     city = models.CharField(
         max_length=255,
         blank=True,

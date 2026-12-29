@@ -205,7 +205,7 @@ def validate_invoice_xml(
     # Invoice ID
     # =========================================================
 
-    invoice_id = _find(root, "ID")
+    invoice_id = root.find("{*}ID")
 
     if invoice_id is None:
         errors.append("Invoice ID is missing.")
@@ -227,12 +227,35 @@ def validate_invoice_xml(
     # InvoiceTypeCode
     # =========================================================
 
-    invoice_type = _find(root, "InvoiceTypeCode")
+    invoice_type = root.find("{*}InvoiceTypeCode")
 
     if invoice_type is None:
         errors.append("InvoiceTypeCode is missing.")
     elif not _text(invoice_type):
         errors.append("InvoiceTypeCode is empty.")
+    if _text(invoice_type) in ("381", "383"):
+        reference = root.find(
+            "{*}BillingReference/"
+            "{*}InvoiceDocumentReference/"
+            "{*}ID"
+        )
+        if not _text(reference):
+            errors.append(
+                "Credit/debit note requires original invoice reference."
+            )
+        reason = root.find(
+            "{*}PaymentMeans/{*}InstructionNote"
+        )
+        if not _text(reason):
+            errors.append(
+                "Credit/debit note requires InstructionNote."
+            )
+        subtype = invoice_type.get("name", "")
+        if subtype not in ("0100000", "0200000"):
+            errors.append(
+                "Unsupported credit/debit note subtype."
+            )
+
 
     # =========================================================
     # DocumentCurrencyCode

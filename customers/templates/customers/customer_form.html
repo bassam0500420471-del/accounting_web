@@ -702,7 +702,57 @@ body {
 
                         </div>
 
+                        <!-- National Address -->
 
+                        <div class="row g-3 mb-3">
+
+                            <div class="col-md-4">
+
+                                <label>
+                                    {% trans "Building Number" %}
+                                </label>
+
+                                <input type="text"
+                                       name="building_no"
+                                       value="{{ customer.building_no|default:'' }}"
+                                       class="form-control"
+                                       inputmode="numeric"
+                                       maxlength="4"
+                                       pattern="[0-9]{4}">
+
+                            </div>
+
+                            <div class="col-md-4">
+
+                                <label>
+                                    {% trans "District" %}
+                                </label>
+
+                                <input type="text"
+                                       name="district"
+                                       value="{{ customer.district|default:'' }}"
+                                       class="form-control"
+                                       maxlength="100">
+
+                            </div>
+
+                            <div class="col-md-4">
+
+                                <label>
+                                    {% trans "Additional Number" %}
+                                </label>
+
+                                <input type="text"
+                                       name="additional_no"
+                                       value="{{ customer.additional_no|default:'' }}"
+                                       class="form-control"
+                                       inputmode="numeric"
+                                       maxlength="4"
+                                       pattern="[0-9]{4}">
+
+                            </div>
+
+                        </div>
                         <!-- City / Region / Postal -->
 
                         <div class="row g-3 mb-3">

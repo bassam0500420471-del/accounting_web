@@ -1078,21 +1078,41 @@ def invoice_add(
                         # الضريبة
                         # ==================================================
 
+                        from zatca.tax_rules import validate_tax_classification
+
+                        tax_category = ""
+                        tax_exemption_reason_code = ""
+
                         if has_tax_number:
 
-                            tax_rate = _to_decimal(
-                                request.POST.get(
-                                    f"row_{r}_tax"
-                                ),
-                                "15"
+                            tax_data = validate_tax_classification(
+                                category=product.tax_category,
+                                reason_code=product.tax_exemption_reason_code,
+                                allow_empty=True
                             )
+
+                            tax_category = tax_data["category"]
+
+                            tax_exemption_reason_code = (
+                                tax_data["reason_code"]
+                            )
+
+                            if tax_category:
+
+                                tax_rate = tax_data["rate"]
+
+                            else:
+
+                                tax_rate = _to_decimal(
+                                    request.POST.get(
+                                        f"row_{r}_tax"
+                                    ),
+                                    "15"
+                                )
 
                         else:
 
-                            tax_rate = Decimal(
-                                "0"
-                            )
-
+                            tax_rate = Decimal("0")
                         # ==================================================
                         # الخصم
                         # ==================================================
@@ -1159,8 +1179,13 @@ def invoice_add(
 
                             tax=tax_rate,
 
-                            total=line_total,
+                            tax_category=tax_category,
 
+                            tax_exemption_reason_code=(
+                                tax_exemption_reason_code
+                            ),
+
+                            total=line_total,
                             cost_center_id=(
                                 request.POST.get(
                                     f"row_{r}_cost_center"
@@ -3519,6 +3544,10 @@ def save_return(
             return_invoice=return_invoice,
 
             product=item.product,
+            tax_category=item.tax_category or "",
+            tax_exemption_reason_code=(
+                item.tax_exemption_reason_code or ""
+            ),
 
             qty_return=row["qty"],
 

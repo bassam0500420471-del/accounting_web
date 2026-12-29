@@ -2535,53 +2535,48 @@ document.addEventListener("DOMContentLoaded", function () {
             function(obj) {
 
 
-                fetch(
-                    "/sales/api/get-product-price/?product_id="
-                    + obj.id
-                )
+                priceInput.value = obj.price ?? 0;
 
-                .then(
-                    r => r.json()
-                )
-
-                .then(
-                    res => {
-
-                        priceInput.value =
-                            res.price ||
-                            obj.price ||
-                            0;
-
-
-                        calcAll();
-
-                    }
-                )
-
-                .catch(
-                    () => {
-
-                        if (obj.price) {
-
-                            priceInput.value =
-                                obj.price;
-
-                            calcAll();
-
-                        }
-
-                    }
+                const taxInput = row.querySelector(
+                    ".tax-input"
                 );
+
+                if (taxInput) {
+
+                    if (taxInput.type === "hidden") {
+
+                        taxInput.value = 0;
+
+                        taxInput.readOnly = true;
+
+                    } else if (
+                        obj.tax_rate !== null &&
+                        obj.tax_rate !== undefined
+                    ) {
+
+                        taxInput.value = obj.tax_rate;
+
+                        taxInput.readOnly = true;
+
+                    } else {
+
+                        taxInput.value = 15;
+
+                        taxInput.readOnly = false;
+
+                    }
+
+                }
+
+                calcAll();
 
             }
 
         );
 
-
         bindCalcListeners(row);
 
     }
-
 
     // =========================================================
     // الصف الأول

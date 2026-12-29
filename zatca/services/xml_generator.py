@@ -286,6 +286,9 @@ def _get_company_address(company):
 def _get_customer(invoice):
     customer = getattr(invoice, "customer", None)
 
+    if customer is None and _is_pos_invoice(invoice):
+        return None
+
     if customer is None:
         raise ValueError(
             "Customer is missing. "
@@ -296,6 +299,8 @@ def _get_customer(invoice):
 
 
 def _get_customer_type(customer):
+    if customer is None:
+        return "B2C"
     customer_type = _clean(
         getattr(customer, "customer_type", "")
     ).lower()
@@ -399,7 +404,9 @@ def _get_customer_address(customer):
         or _clean(
             getattr(customer, "address", "")
         ),
-        "building": "",
+        "building": _clean(
+            getattr(customer, "building_no", "")
+        ),
         "postal": _clean(
             getattr(customer, "postal_code", "")
         ),
@@ -407,10 +414,10 @@ def _get_customer_address(customer):
             getattr(customer, "city", "")
         ),
         "district": _clean(
-            getattr(customer, "region", "")
+            getattr(customer, "district", "")
         ),
         "additional": _clean(
-            getattr(customer, "street2", "")
+            getattr(customer, "additional_no", "")
         ),
         "country": (
             _clean(
@@ -419,7 +426,6 @@ def _get_customer_address(customer):
             or COUNTRY
         ),
     }
-
 
 # =========================================================
 # DATE / TIME
@@ -646,6 +652,12 @@ def _get_sales_lines(invoice):
                 "price": price,
                 "discount": discount,
                 "tax_rate": tax_rate,
+                "tax_category": _clean(
+                    getattr(item, "tax_category", "")
+                ),
+                "tax_exemption_reason_code": _clean(
+                    getattr(item, "tax_exemption_reason_code", "")
+                ),
                 "subtotal": subtotal,
                 "net": after_discount,
                 "tax": tax_amount,
@@ -712,7 +724,7 @@ def _get_pos_lines(invoice):
             )
         else:
             discount_amount = (
-                discount * quantity
+                discount
             )
 
         if discount_amount > subtotal:
@@ -763,6 +775,12 @@ def _get_pos_lines(invoice):
                 "price": price,
                 "discount": discount_amount,
                 "tax_rate": tax_rate,
+                "tax_category": _clean(
+                    getattr(item, "tax_category", "")
+                ),
+                "tax_exemption_reason_code": _clean(
+                    getattr(item, "tax_exemption_reason_code", "")
+                ),
                 "subtotal": subtotal,
                 "net": after_discount,
                 "tax": tax_amount,
@@ -786,39 +804,177 @@ def _get_invoice_lines(invoice):
 # TOTALS
 # =========================================================
 
+def _round_amount(value):
+    return _decimal(value).quantize(
+        Decimal("0.01"),
+        rounding=ROUND_HALF_UP,
+    )
+
+
 def _calculate_totals(lines):
     taxable_total = Decimal("0")
     discount_total = Decimal("0")
     tax_total = Decimal("0")
-    invoice_total = Decimal("0")
+
+    tax_groups = {}
 
     for line in lines:
 
-        taxable_total += line["net"]
-        discount_total += line["discount"]
-        tax_total += line["tax"]
-        invoice_total += line["total"]
+        net = _round_amount(line["net"])
+
+        taxable_total += net
+        discount_total += _round_amount(line["discount"])
+
+        category = _get_tax_category(
+            line["tax_rate"],
+            line.get("tax_category", ""),
+            line.get("tax_exemption_reason_code", ""),
+        )
+
+        rate = _decimal(category["rate"])
+
+        key = (
+            category["id"],
+            rate,
+        )
+
+        if key not in tax_groups:
+            tax_groups[key] = Decimal("0")
+
+        tax_groups[key] += net
+
+    for key, taxable in tax_groups.items():
+
+        rate = key[1]
+
+        tax_total += _round_amount(
+            taxable * rate / Decimal("100")
+        )
+
+    invoice_total = taxable_total + tax_total
 
     return {
-        "taxable_total": taxable_total.quantize(
-            Decimal("0.01"),
-            rounding=ROUND_HALF_UP,
+        "taxable_total": _round_amount(taxable_total),
+        "discount_total": _round_amount(discount_total),
+        "tax_total": _round_amount(tax_total),
+        "invoice_total": _round_amount(invoice_total),
+    }
+def _validate_sales_invoice_totals(invoice, lines):
+
+    if not _is_sales_invoice(invoice):
+        return
+
+    totals = _calculate_totals(lines)
+
+    checks = {
+        "total_before_tax": (
+            totals["taxable_total"]
+            + totals["discount_total"]
         ),
-        "discount_total": discount_total.quantize(
-            Decimal("0.01"),
-            rounding=ROUND_HALF_UP,
-        ),
-        "tax_total": tax_total.quantize(
-            Decimal("0.01"),
-            rounding=ROUND_HALF_UP,
-        ),
-        "invoice_total": invoice_total.quantize(
-            Decimal("0.01"),
-            rounding=ROUND_HALF_UP,
-        ),
+        "total_discount": totals["discount_total"],
+        "total_after_discount": totals["taxable_total"],
+        "tax_value": totals["tax_total"],
+        "total_after_tax": totals["invoice_total"],
+    }
+    errors = []
+
+    for field, xml_amount in checks.items():
+
+        saved_amount = _round_amount(
+            getattr(invoice, field)
+        )
+
+        if saved_amount != xml_amount:
+
+            errors.append(
+                f"{field}: "
+                f"ERP={saved_amount}, "
+                f"XML={xml_amount}"
+            )
+
+    if errors:
+        raise ValueError(
+            "ZATCA invoice totals mismatch: "
+            + "; ".join(errors)
+        )
+def _validate_pos_invoice_totals(invoice, lines):
+
+    if invoice._meta.label_lower != "pos.invoice":
+        return
+
+    if invoice.is_draft:
+        raise ValueError(
+            "ZATCA XML cannot be generated "
+            "for a draft POS invoice."
+        )
+
+    totals = _calculate_totals(lines)
+
+    saved_total = _round_amount(
+        invoice.total
+    )
+
+    xml_total = totals["invoice_total"]
+
+    if saved_total != xml_total:
+
+        raise ValueError(
+            "ZATCA POS invoice totals mismatch: "
+            f"ERP={saved_total}, "
+            f"XML={xml_total}"
+        )
+def _normalize_country_code(value):
+
+    country = _clean(value).strip().upper()
+
+    if not country:
+        return COUNTRY
+
+    country_aliases = {
+        "SAUDI ARABIA": "SA",
+        "KINGDOM OF SAUDI ARABIA": "SA",
+        "KSA": "SA",
+        "السعودية": "SA",
+        "المملكة العربية السعودية": "SA",
+        "UNITED ARAB EMIRATES": "AE",
+        "الإمارات": "AE",
+        "الإمارات العربية المتحدة": "AE",
+        "KUWAIT": "KW",
+        "الكويت": "KW",
+        "BAHRAIN": "BH",
+        "البحرين": "BH",
+        "QATAR": "QA",
+        "قطر": "QA",
+        "OMAN": "OM",
+        "عمان": "OM",
+        "سلطنة عمان": "OM",
+        "EGYPT": "EG",
+        "مصر": "EG",
+        "SUDAN": "SD",
+        "السودان": "SD",
+        "UNITED KINGDOM": "GB",
+        "UNITED STATES": "US",
     }
 
+    if country in country_aliases:
+        return country_aliases[country]
 
+    import re
+
+    match = re.fullmatch(
+        r".+\(([A-Z]{2})\)",
+        country,
+    )
+
+    if match:
+        return match.group(1)
+
+    if re.fullmatch(r"[A-Z]{2}", country):
+        return country
+
+    raise ValueError(
+        "Invalid country code: " + country
+    )
 # =========================================================
 # ADDRESS
 # =========================================================
@@ -857,13 +1013,9 @@ def _add_address(
         address.get("additional")
     )
 
-    country = (
-        _clean(
-            address.get("country")
-        )
-        or COUNTRY
+    country = _normalize_country_code(
+        address.get("country")
     )
-
     if street:
         _add_cbc(
             postal_address,
@@ -885,13 +1037,6 @@ def _add_address(
             additional,
         )
 
-    if city:
-        _add_cbc(
-            postal_address,
-            "CityName",
-            city,
-        )
-
     if district:
         _add_cbc(
             postal_address,
@@ -899,6 +1044,12 @@ def _add_address(
             district,
         )
 
+    if city:
+        _add_cbc(
+            postal_address,
+            "CityName",
+            city,
+        )
     if postal:
         _add_cbc(
             postal_address,
@@ -914,9 +1065,8 @@ def _add_address(
     _add_cbc(
         country_node,
         "IdentificationCode",
-        country.upper()[:2],
+        country,
     )
-
     if require_saudi_fields:
         missing = []
 
@@ -1072,6 +1222,12 @@ def _add_customer_party(
     root,
     customer,
 ):
+    if customer is None:
+        customer_party = _add_cac(
+            root, "AccountingCustomerParty"
+        )
+        _add_cac(customer_party, "Party")
+        return
     customer_type = _get_customer_type(
         customer
     )
@@ -1131,20 +1287,37 @@ def _add_customer_party(
             },
         )
 
-    _add_address(
-        party,
-        _get_customer_address(customer),
-        require_saudi_fields=(
-            _clean(
-                getattr(
-                    customer,
-                    "country",
-                    "",
-                )
-            ).upper() in ("", "SA")
-        ),
+    customer_address = _get_customer_address(
+        customer
     )
 
+    country_code = _normalize_country_code(
+        customer_address.get("country")
+    )
+
+    customer_address["country"] = country_code
+
+    require_saudi_address = (
+        customer_type == "B2B"
+        and country_code == "SA"
+    )
+
+    complete_address = all(
+        _clean(customer_address.get(field))
+        for field in (
+            "street",
+            "building",
+            "postal",
+            "city",
+            "district",
+        )
+    )
+    if customer_type == "B2B" or complete_address:
+        _add_address(
+            party,
+            customer_address,
+            require_saudi_fields=require_saudi_address,
+        )
     if customer_vat:
         tax_scheme = _add_cac(
             party,
@@ -1203,26 +1376,40 @@ def _add_payment_means(root):
 # TAX CATEGORY
 # =========================================================
 
-def _get_tax_category(tax_rate):
+def _get_tax_category(
+    tax_rate,
+    tax_category="",
+    reason_code="",
+):
+    from zatca.tax_rules import validate_tax_classification
     tax_rate = _decimal(tax_rate)
-
-    if tax_rate > 0:
-        return {
-            "id": STANDARD_TAX_CATEGORY,
-            "rate": tax_rate,
-        }
-
-    # The current ERP does not yet store exemption /
-    # zero-rated / out-of-scope reasons at line level.
-    #
-    # Therefore zero tax is represented as O (Not subject)
-    # only when tax rate is actually zero.
+    tax_category = _clean(tax_category).upper()
+    reason_code = _clean(reason_code).upper()
+    if not tax_category:
+        if tax_rate == STANDARD_VAT_RATE:
+            tax_category = "S"
+        else:
+            raise ValueError(
+                "Explicit tax category is required."
+            )
+    data = validate_tax_classification(
+        tax_category,
+        reason_code,
+        allow_empty=False,
+    )
+    expected_rate = _decimal(data["rate"])
+    if tax_rate != expected_rate:
+        raise ValueError(
+            f"Tax category {tax_category}: "
+            f"saved rate={tax_rate}, "
+            f"expected rate={expected_rate}"
+        )
     return {
-        "id": "O",
-        "rate": Decimal("0"),
+        "id": data["category"],
+        "rate": expected_rate,
+        "reason_code": data.get("reason_code", ""),
+        "reason_label": data.get("reason_label", ""),
     }
-
-
 # =========================================================
 # TAX TOTAL
 # =========================================================
@@ -1233,11 +1420,24 @@ def _add_tax_total(
 ):
     totals = _calculate_totals(lines)
 
-    tax_total = _add_cac(
+    # VAT total in accounting currency
+    accounting_tax_total = _add_cac(
         root,
         "TaxTotal",
     )
 
+    _add_cbc(
+        accounting_tax_total,
+        "TaxAmount",
+        _money(totals["tax_total"]),
+        {"currencyID": CURRENCY},
+    )
+
+    # VAT total with tax category breakdown
+    tax_total = _add_cac(
+        root,
+        "TaxTotal",
+    )
     _add_cbc(
         tax_total,
         "TaxAmount",
@@ -1254,20 +1454,15 @@ def _add_tax_total(
     for line in lines:
 
         category = _get_tax_category(
-            line["tax_rate"]
+            line["tax_rate"],
+            line.get("tax_category", ""),
+            line.get("tax_exemption_reason_code", ""),
         )
 
         key = (
             category["id"],
-            str(
-                _decimal(
-                    category["rate"]
-                ).quantize(
-                    Decimal("0.01")
-                )
-            ),
+            _decimal(category["rate"]),
         )
-
         if key not in groups:
             groups[key] = {
                 "category": category,
@@ -1275,10 +1470,24 @@ def _add_tax_total(
                 "tax": Decimal("0"),
             }
 
-        groups[key]["taxable"] += line["net"]
+        if (
+            groups[key]["category"]["reason_code"]
+            != category["reason_code"]
+        ):
+            raise ValueError(
+                "Multiple exemption reasons in the same "
+                "tax category require review."
+            )
+        groups[key]["taxable"] += _round_amount(line["net"])
         groups[key]["tax"] += line["tax"]
 
     for group in groups.values():
+
+        group["tax"] = _round_amount(
+            group["taxable"]
+            * _decimal(group["category"]["rate"])
+            / Decimal("100")
+        )
 
         subtotal = _add_cac(
             tax_total,
@@ -1329,6 +1538,20 @@ def _add_tax_total(
                 _rate(rate),
             )
 
+        reason_code = group["category"]["reason_code"]
+        reason_label = group["category"]["reason_label"]
+        if reason_code:
+            _add_cbc(
+                category,
+                "TaxExemptionReasonCode",
+                reason_code,
+            )
+        if reason_label:
+            _add_cbc(
+                category,
+                "TaxExemptionReason",
+                reason_label,
+            )
         tax_scheme = _add_cac(
             category,
             "TaxScheme",
@@ -1359,59 +1582,30 @@ def _add_monetary_total(
     _add_cbc(
         monetary,
         "LineExtensionAmount",
-        _money(
-            totals["taxable_total"]
-            + totals["discount_total"]
-        ),
-        {
-            "currencyID": CURRENCY,
-        },
-    )
-
-    _add_cbc(
-        monetary,
-        "AllowanceTotalAmount",
-        _money(
-            totals["discount_total"]
-        ),
-        {
-            "currencyID": CURRENCY,
-        },
+        _money(totals["taxable_total"]),
+        {"currencyID": CURRENCY},
     )
 
     _add_cbc(
         monetary,
         "TaxExclusiveAmount",
-        _money(
-            totals["taxable_total"]
-        ),
-        {
-            "currencyID": CURRENCY,
-        },
+        _money(totals["taxable_total"]),
+        {"currencyID": CURRENCY},
     )
 
     _add_cbc(
         monetary,
         "TaxInclusiveAmount",
-        _money(
-            totals["invoice_total"]
-        ),
-        {
-            "currencyID": CURRENCY,
-        },
+        _money(totals["invoice_total"]),
+        {"currencyID": CURRENCY},
     )
 
     _add_cbc(
         monetary,
         "PayableAmount",
-        _money(
-            totals["invoice_total"]
-        ),
-        {
-            "currencyID": CURRENCY,
-        },
+        _money(totals["invoice_total"]),
+        {"currencyID": CURRENCY},
     )
-
 
 # =========================================================
 # INVOICE LINE
@@ -1477,6 +1671,11 @@ def _add_invoice_line(
 
         _add_cbc(
             allowance,
+            "AllowanceChargeReason",
+            "Discount",
+        )
+        _add_cbc(
+            allowance,
             "Amount",
             _money(
                 line["discount"]
@@ -1496,7 +1695,38 @@ def _add_invoice_line(
                 "currencyID": CURRENCY,
             },
         )
+    # -----------------------------------------------------
+    # LINE TAX TOTAL
+    # -----------------------------------------------------
 
+    line_net = _round_amount(line["net"])
+
+    line_tax = _round_amount(
+        line_net
+        * _decimal(line["tax_rate"])
+        / Decimal("100")
+    )
+
+    line_total = line_net + line_tax
+
+    line_tax_total = _add_cac(
+        invoice_line,
+        "TaxTotal",
+    )
+
+    _add_cbc(
+        line_tax_total,
+        "TaxAmount",
+        _money(line_tax),
+        {"currencyID": CURRENCY},
+    )
+
+    _add_cbc(
+        line_tax_total,
+        "RoundingAmount",
+        _money(line_total),
+        {"currencyID": CURRENCY},
+    )
     # -----------------------------------------------------
     # ITEM
     # -----------------------------------------------------
@@ -1512,10 +1742,17 @@ def _add_invoice_line(
         line["description"],
     )
 
-    tax_category = _get_tax_category(
-        line["tax_rate"]
+    _add_cbc(
+        item,
+        "Name",
+        line["description"],
     )
 
+    tax_category = _get_tax_category(
+        line["tax_rate"],
+        line.get("tax_category", ""),
+        line.get("tax_exemption_reason_code", ""),
+    )
     classified_tax = _add_cac(
         item,
         "ClassifiedTaxCategory",
@@ -1780,10 +2017,18 @@ def build_invoice_xml(
             "Invoice must contain at least one line."
         )
 
+    _validate_sales_invoice_totals(
+        invoice,
+        lines,
+    )
+
+    _validate_pos_invoice_totals(
+        invoice,
+        lines,
+    )
     invoice_number = _get_invoice_number(
         invoice
     )
-
     if invoice_counter is None:
         invoice_counter = invoice_number
 
@@ -1875,6 +2120,59 @@ def build_invoice_xml(
         CURRENCY,
     )
 
+
+    # =====================================================
+    # ICV / PIH / QR
+    # =====================================================
+
+    _add_icv(
+        root,
+        invoice_counter,
+    )
+
+    _add_previous_invoice_hash(
+        root,
+        previous_invoice_hash,
+    )
+
+    if invoice_type["simplified"]:
+        _add_qr_placeholder(root)
+
+    # =====================================================
+    # SIGNATURE REFERENCE
+    # =====================================================
+
+    if invoice_type["simplified"]:
+
+        signature = _add_cac(
+            root,
+            "Signature",
+        )
+
+        _add_cbc(
+            signature,
+            "ID",
+            "urn:oasis:names:specification:ubl:signature:Invoice",
+        )
+
+        _add_cbc(
+            signature,
+            "SignatureMethod",
+            "urn:oasis:names:specification:ubl:dsig:enveloped:xades",
+        )
+    # =====================================================
+    # PARTIES
+    # =====================================================
+
+    _add_supplier_party(
+        root,
+        company,
+    )
+
+    _add_customer_party(
+        root,
+        customer,
+    )
     # =====================================================
     # SUPPLY DATE
     # =====================================================
@@ -1894,38 +2192,6 @@ def build_invoice_xml(
                 "%Y-%m-%d"
             ),
         )
-
-    # =====================================================
-    # ICV / PIH / QR
-    # =====================================================
-
-    _add_icv(
-        root,
-        invoice_counter,
-    )
-
-    _add_previous_invoice_hash(
-        root,
-        previous_invoice_hash,
-    )
-
-    _add_qr_placeholder(
-        root
-    )
-
-    # =====================================================
-    # PARTIES
-    # =====================================================
-
-    _add_supplier_party(
-        root,
-        company,
-    )
-
-    _add_customer_party(
-        root,
-        customer,
-    )
 
     # =====================================================
     # PAYMENT
@@ -2042,3 +2308,248 @@ def save_invoice_xml(
         file.write(xml)
 
     return file_path
+# ZATCA CREDIT NOTE SUPPORT
+def _get_return_original_invoice(invoice):
+    sales_invoice = getattr(invoice, "original_invoice", None)
+    pos_invoice = getattr(invoice, "pos_invoice", None)
+    if (sales_invoice is None) == (pos_invoice is None):
+        raise ValueError(
+            "Credit note must reference exactly one original invoice."
+        )
+    original = sales_invoice or pos_invoice
+    _validate_invoice_model(original)
+    if original.company_id != invoice.company_id:
+        raise ValueError("Original invoice company mismatch.")
+    if getattr(original, "is_draft", False):
+        raise ValueError("Original invoice cannot be a draft.")
+    return original
+def _get_return_lines(invoice):
+    from django.apps import apps
+    original = _get_return_original_invoice(invoice)
+    ReturnItem = apps.get_model(
+        invoice._meta.app_label,
+        "ReturnItem",
+    )
+    items = ReturnItem.objects.filter(
+        return_invoice=invoice
+    ).select_related("product")
+    lines = []
+    seen_products = set()
+    for item in items:
+        quantity = _decimal(item.qty_return)
+        price = _decimal(item.price)
+        discount = _decimal(item.discount)
+        tax_rate = _decimal(item.tax)
+        if quantity <= 0 or price < 0 or discount < 0:
+            raise ValueError("Invalid credit note line amounts.")
+        if item.product_id in seen_products:
+            raise ValueError("Duplicate return product requires review.")
+        seen_products.add(item.product_id)
+        matches = list(
+            original.items.filter(product_id=item.product_id)
+        )
+        if len(matches) != 1:
+            raise ValueError(
+                "Original invoice line could not be uniquely identified."
+            )
+        source = matches[0]
+        source_qty = _decimal(
+            source.quantity if _is_pos_invoice(original)
+            else source.qty
+        )
+        if source_qty <= 0 or quantity > source_qty:
+            raise ValueError("Returned quantity exceeds original quantity.")
+        if price != _decimal(source.price):
+            raise ValueError("Returned price differs from original price.")
+        category = _get_tax_category(
+            tax_rate,
+            item.tax_category or "",
+            item.tax_exemption_reason_code or "",
+        )
+        source_category = _get_tax_category(
+            source.tax,
+            source.tax_category or "",
+            source.tax_exemption_reason_code or "",
+        )
+        if category != source_category:
+            raise ValueError("Original tax classification mismatch.")
+        original_discount = _decimal(source.discount)
+        if _is_pos_invoice(original):
+            if _clean(source.discount_type).lower() == "percent":
+                original_discount = (
+                    source_qty * price
+                    * original_discount / Decimal("100")
+                )
+        expected_discount = _round_amount(
+            original_discount * quantity / source_qty
+        )
+        if _round_amount(discount) != expected_discount:
+            raise ValueError("Return discount allocation mismatch.")
+        subtotal = quantity * price
+        if discount > subtotal:
+            raise ValueError("Return discount exceeds subtotal.")
+        net = subtotal - discount
+        tax = net * tax_rate / Decimal("100")
+        lines.append({
+            "quantity": quantity,
+            "price": price,
+            "discount": discount,
+            "tax_rate": tax_rate,
+            "tax_category": category["id"],
+            "tax_exemption_reason_code": category["reason_code"],
+            "subtotal": subtotal,
+            "net": net,
+            "tax": tax,
+            "total": net + tax,
+            "description": _clean(item.product.name),
+            "unit": "PCE",
+        })
+    if not lines:
+        raise ValueError("Credit note must contain at least one line.")
+    return lines
+def _validate_return_totals(invoice, lines):
+    totals = _calculate_totals(lines)
+    checks = {
+        "total_before_tax": totals["taxable_total"],
+        "tax_value": totals["tax_total"],
+        "total_after_tax": totals["invoice_total"],
+    }
+    for field, calculated in checks.items():
+        saved = _round_amount(getattr(invoice, field))
+        if saved != calculated:
+            raise ValueError(
+                f"Credit note totals mismatch: {field}: "
+                f"ERP={saved}, XML={calculated}"
+            )
+def build_credit_note_xml(
+    invoice,
+    *,
+    original_invoice_xml,
+    invoice_counter,
+    previous_invoice_hash,
+    payment_means_code,
+    reason=None,
+):
+    from copy import deepcopy
+    from uuid import uuid5, NAMESPACE_URL
+    from zoneinfo import ZoneInfo
+    original = _get_return_original_invoice(invoice)
+    company = _get_company(invoice)
+    if invoice.pk is None or not invoice.return_no:
+        raise ValueError("Credit note must be saved first.")
+    if not str(invoice_counter).isdigit() or int(invoice_counter) <= 0:
+        raise ValueError("Valid invoice counter is required.")
+    if not _clean(previous_invoice_hash):
+        raise ValueError("Previous invoice hash is required.")
+    reason = _clean(reason or invoice.description)
+    if not reason:
+        raise ValueError("Credit note reason is required.")
+    payment_means_code = str(payment_means_code)
+    if payment_means_code not in {"1", "10", "30", "42", "48"}:
+        raise ValueError("Invalid payment means code.")
+    if isinstance(original_invoice_xml, ET.Element):
+        source = original_invoice_xml
+    else:
+        source = ET.fromstring(original_invoice_xml)
+    if source.tag != _ubl("Invoice"):
+        raise ValueError("Invalid original invoice XML.")
+    original_number = source.findtext("{*}ID")
+    original_uuid = source.findtext("{*}UUID")
+    if original_number != _get_invoice_number(original):
+        raise ValueError("Original invoice number mismatch.")
+    if original_uuid != _get_invoice_uuid(original):
+        raise ValueError("Original invoice UUID mismatch.")
+    type_node = source.find("{*}InvoiceTypeCode")
+    if type_node is None or type_node.text != "388":
+        raise ValueError("Original tax invoice is required.")
+    subtype = type_node.get("name")
+    if subtype not in ("0100000", "0200000"):
+        raise ValueError("Unsupported original invoice subtype.")
+    if source.find("{*}AllowanceCharge") is not None:
+        raise ValueError(
+            "Document-level allowances require separate review."
+        )
+    supplier = source.find("{*}AccountingSupplierParty")
+    if supplier is None:
+        raise ValueError("Original supplier data is missing.")
+    original_vat = supplier.findtext(
+        "{*}Party/{*}PartyTaxScheme/{*}CompanyID"
+    )
+    if original_vat != _get_company_vat(company):
+        raise ValueError("Original supplier VAT mismatch.")
+    lines = _get_return_lines(invoice)
+    _validate_return_totals(invoice, lines)
+    number = f"CN-{invoice.return_no}"
+    document_uuid = str(uuid5(
+        NAMESPACE_URL,
+        f"company:{company.pk}|credit-note:{invoice.pk}|{number}"
+    ))
+    issue_datetime = invoice.created_at
+    if not issue_datetime or timezone.is_naive(issue_datetime):
+        raise ValueError("Valid credit note issue datetime is required.")
+    issue_datetime = issue_datetime.astimezone(
+        ZoneInfo("Asia/Riyadh")
+    )
+    root = ET.Element(_ubl("Invoice"))
+    _add_cbc(root, "UBLVersionID", "2.1")
+    _add_cbc(root, "ProfileID", PROFILE_ID)
+    _add_cbc(root, "ID", number)
+    _add_cbc(root, "UUID", document_uuid)
+    _add_cbc(
+        root, "IssueDate",
+        issue_datetime.strftime("%Y-%m-%d")
+    )
+    _add_cbc(
+        root, "IssueTime",
+        issue_datetime.strftime("%H:%M:%S")
+    )
+    _add_cbc(
+        root,
+        "InvoiceTypeCode",
+        "381",
+        {"name": subtype},
+    )
+    _add_cbc(root, "DocumentCurrencyCode", CURRENCY)
+    _add_cbc(root, "TaxCurrencyCode", CURRENCY)
+    billing = _add_cac(root, "BillingReference")
+    reference = _add_cac(
+        billing,
+        "InvoiceDocumentReference"
+    )
+    _add_cbc(reference, "ID", original_number)
+    _add_icv(root, invoice_counter)
+    _add_previous_invoice_hash(root, previous_invoice_hash)
+    if subtype == "0200000":
+        _add_qr_placeholder(root)
+        signature = _add_cac(root, "Signature")
+        _add_cbc(
+            signature,
+            "ID",
+            "urn:oasis:names:specification:ubl:signature:Invoice",
+        )
+        _add_cbc(
+            signature,
+            "SignatureMethod",
+            "urn:oasis:names:specification:ubl:dsig:enveloped:xades",
+        )
+    _add_supplier_party(root, company)
+    customer = source.find("{*}AccountingCustomerParty")
+    if customer is not None:
+        root.append(deepcopy(customer))
+    elif subtype == "0200000":
+        party = _add_cac(root, "AccountingCustomerParty")
+        _add_cac(party, "Party")
+    else:
+        raise ValueError("Original customer data is missing.")
+    payment = _add_cac(root, "PaymentMeans")
+    _add_cbc(payment, "PaymentMeansCode", payment_means_code)
+    _add_cbc(payment, "InstructionNote", reason)
+    _add_tax_total(root, lines)
+    _add_monetary_total(root, lines)
+    for index, line in enumerate(lines, start=1):
+        _add_invoice_line(root, index, line)
+    return root
+def generate_credit_note_xml(invoice, **kwargs):
+    root = build_credit_note_xml(invoice, **kwargs)
+    return serialize_xml(root)
+

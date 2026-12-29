@@ -50,7 +50,7 @@ from lxml import etree
 
 DS_NS = "http://www.w3.org/2000/09/xmldsig#"
 
-XADES_NS = "http://uri.etsi.org/01903/v1.3.2"
+XADES_NS = "http://uri.etsi.org/01903/v1.3.2#"
 
 EXT_NS = (
     "urn:oasis:names:specification:ubl:schema:xsd:"
@@ -66,15 +66,6 @@ SAC_NS = (
     "urn:oasis:names:specification:ubl:schema:xsd:"
     "SignatureAggregateComponents-2"
 )
-
-# بعض تطبيقات UBL تستخدم CommonSignatureAggregateComponents-2.
-# ZATCA XPath المنشور يستخدم sac:SignatureInformation.
-# لذلك نستخدم namespace الصحيح الخاص بـ SignatureAggregateComponents.
-SAC_NS = (
-    "urn:oasis:names:specification:ubl:schema:xsd:"
-    "SignatureAggregateComponents-2"
-)
-
 CBC_NS = (
     "urn:oasis:names:specification:ubl:schema:xsd:"
     "CommonBasicComponents-2"
@@ -207,13 +198,13 @@ def _remove_existing_signature(
     root: etree._Element,
 ) -> None:
     """
-    حذف أي توقيع سابق.
-
-    مهم جدًا لأن وجود Signature قد يغير Invoice Hash.
+    حذف التوقيع الرقمي السابق فقط،
+    مع الحفاظ على تعريف التوقيع الخاص بالفاتورة.
     """
 
     signatures = root.xpath(
-        ".//*[local-name()='Signature']"
+        ".//ds:Signature",
+        namespaces={"ds": DS_NS},
     )
 
     for signature in signatures:
@@ -221,7 +212,6 @@ def _remove_existing_signature(
 
         if parent is not None:
             parent.remove(signature)
-
 
 # =========================================================
 # QR reference handling
@@ -337,45 +327,12 @@ def _canonicalize_c14n11(
     )
 
 
-def calculate_invoice_hash(
-    xml: XMLInput,
-) -> str:
-    """
-    حساب Invoice Hash حسب خطوات ZATCA:
-
-    XML
-      ↓
-    إزالة UBLExtensions / QR / Signature
-      ↓
-    C14N 1.1
-      ↓
-    SHA-256
-      ↓
-    Base64
-
-    Returns
-    -------
-    str
-        Base64 encoded SHA-256 digest.
-    """
-
-    prepared = _prepare_invoice_for_hash(
-        xml
+def calculate_invoice_hash(xml: XMLInput) -> str:
+    from zatca.services.hash_service import (
+        calculate_invoice_hash as shared_invoice_hash,
     )
 
-    canonical_xml = _canonicalize_c14n11(
-        prepared
-    )
-
-    digest = hashlib.sha256(
-        canonical_xml
-    ).digest()
-
-    return base64.b64encode(
-        digest
-    ).decode("ascii")
-
-
+    return shared_invoice_hash(xml)
 # =========================================================
 # Certificate handling
 # =========================================================
@@ -424,19 +381,12 @@ def _load_certificate(
     )
 
 
-def _certificate_hash_base64(
-    certificate_der: bytes,
-) -> str:
-    """
-    SHA-256 للشهادة DER ثم Base64.
-    """
 
-    digest = hashlib.sha256(
-        certificate_der
-    ).digest()
-
+def _certificate_hash_base64(certificate_der: bytes) -> str:
+    certificate_text = base64.b64encode(certificate_der)
+    digest_hex = hashlib.sha256(certificate_text).hexdigest()
     return base64.b64encode(
-        digest
+        digest_hex.encode("ascii")
     ).decode("ascii")
 
 
@@ -507,7 +457,7 @@ def _create_signed_properties(
 
     signed_properties.set(
         "Id",
-        "xades-SignedProperties",
+        "xadesSignedProperties",
     )
 
     signed_signature_properties = etree.SubElement(
@@ -615,7 +565,7 @@ def _create_signed_properties(
     )
 
     issuer_name.text = (
-        certificate.issuer.rfc4514_string()
+        ", ".join(rdn.rfc4514_string() for rdn in reversed(certificate.issuer.rdns))
     )
 
     serial_number = etree.SubElement(
@@ -630,6 +580,7 @@ def _create_signed_properties(
         certificate.serial_number
     )
 
+    etree.indent(signed_properties, space="    ", level=8)
     return signed_properties
 
 
@@ -637,27 +588,51 @@ def _create_signed_properties(
 # SignedProperties hash
 # =========================================================
 
-def _calculate_signed_properties_hash(
-    signed_properties: etree._Element,
-) -> str:
-    """
-    حساب SHA-256 لـ SignedProperties
-    ثم Base64.
 
-    ZATCA تعتمد Hash الخاص بـ SignedProperties
-    داخل Reference URI="#xades-SignedProperties".
-    """
-
-    canonical_properties = _canonicalize_c14n11(
-        signed_properties
-    )
-
+def _calculate_signed_properties_hash(signed_properties):
+    from xml.sax.saxutils import escape, quoteattr
+    def render(node, depth=0):
+        qualified = etree.QName(node)
+        if qualified.namespace == XADES_NS:
+            prefix = "xades"
+        elif qualified.namespace == DS_NS:
+            prefix = "ds"
+        else:
+            raise ValueError("Unexpected SignedProperties namespace.")
+        tag = prefix + ":" + qualified.localname
+        attributes = ""
+        if depth == 0:
+            attributes += " xmlns:xades=" + quoteattr(XADES_NS)
+        if prefix == "ds":
+            attributes += " xmlns:ds=" + quoteattr(DS_NS)
+        for key, value in node.attrib.items():
+            attributes += " " + key + "=" + quoteattr(value)
+        padding = " " * (32 + depth * 4)
+        opening = "" if depth == 0 else padding
+        children = list(node)
+        if children:
+            content = "\n".join(
+                render(child, depth + 1)
+                for child in children
+            )
+            return (
+                opening + "<" + tag + attributes + ">\n"
+                + content + "\n"
+                + padding + "</" + tag + ">"
+            )
+        if node.text:
+            return (
+                opening + "<" + tag + attributes + ">"
+                + escape(node.text)
+                + "</" + tag + ">"
+            )
+        return opening + "<" + tag + attributes + "/>"
+    canonical_block = render(signed_properties)
     digest = hashlib.sha256(
-        canonical_properties
-    ).digest()
-
+        canonical_block.encode("utf-8")
+    ).hexdigest()
     return base64.b64encode(
-        digest
+        digest.encode("ascii")
     ).decode("ascii")
 
 
@@ -710,8 +685,8 @@ def _create_signed_info(
 
     References:
 
-    1. invoice-SignedData
-    2. xades-SignedProperties
+    1. invoiceSignedData
+    2. xadesSignedProperties
     """
 
     signed_info = etree.Element(
@@ -772,14 +747,54 @@ def _create_signed_info(
 
     invoice_reference.set(
         "Id",
-        "invoice-SignedData",
+        "invoiceSignedData",
     )
 
     invoice_reference.set(
         "URI",
         "",
     )
+    transforms = etree.SubElement(
+        invoice_reference,
+        _qname(DS_NS, "Transforms"),
+    )
 
+    for expression in (
+        "not(//ancestor-or-self::ext:UBLExtensions)",
+        "not(//ancestor-or-self::cac:Signature)",
+        "not(//ancestor-or-self::cac:AdditionalDocumentReference[cbc:ID='QR'])",
+    ):
+        transform = etree.SubElement(
+            transforms,
+            _qname(DS_NS, "Transform"),
+            nsmap={
+                "ext": EXT_NS,
+                "cac": CAC_NS,
+                "cbc": CBC_NS,
+            },
+        )
+
+        transform.set(
+            "Algorithm",
+            "http://www.w3.org/TR/1999/REC-xpath-19991116",
+        )
+
+        xpath = etree.SubElement(
+            transform,
+            _qname(DS_NS, "XPath"),
+        )
+
+        xpath.text = expression
+
+    transform = etree.SubElement(
+        transforms,
+        _qname(DS_NS, "Transform"),
+    )
+
+    transform.set(
+        "Algorithm",
+        "http://www.w3.org/2006/12/xml-c14n11",
+    )
     invoice_digest_method = etree.SubElement(
         invoice_reference,
         _qname(
@@ -824,7 +839,7 @@ def _create_signed_info(
 
     properties_reference.set(
         "URI",
-        "#xades-SignedProperties",
+        "#xadesSignedProperties",
     )
 
     properties_digest_method = etree.SubElement(
@@ -859,120 +874,30 @@ def _create_signed_info(
 # ECDSA XML Signature
 # =========================================================
 
-def _ecdsa_sign(
-    private_key,
-    data: bytes,
-) -> bytes:
-    """
-    توقيع البيانات باستخدام ECDSA + SHA256.
 
-    XMLDSig ECDSA SignatureValue يستخدم
-    concatenation:
-
-        r || s
-
-    وليس PEM أو Base64 داخل هذه الدالة.
-    """
-
-    if not isinstance(
-        private_key,
-        ec.EllipticCurvePrivateKey,
-    ):
-        raise ValueError(
-            "Private key must be an EC private key."
-        )
-
-    der_signature = private_key.sign(
+def _ecdsa_sign(private_key, data: bytes) -> bytes:
+    if not isinstance(private_key, ec.EllipticCurvePrivateKey):
+        raise ValueError("EC private key required.")
+    if len(data) != 32:
+        raise ValueError("Expected SHA256 invoice digest.")
+    return private_key.sign(
         data,
-        ec.ECDSA(
-            hashes.SHA256()
-        ),
+        ec.ECDSA(hashes.SHA256())
     )
 
-    r, s = decode_dss_signature(
-        der_signature
-    )
-
-    key_size = (
-        private_key.curve.key_size
-    )
-
-    component_size = (
-        (key_size + 7) // 8
-    )
-
-    raw_signature = (
-        r.to_bytes(
-            component_size,
-            "big",
-        )
-        +
-        s.to_bytes(
-            component_size,
-            "big",
-        )
-    )
-
-    return raw_signature
 
 
-def _ecdsa_verify(
-    public_key,
-    data: bytes,
-    raw_signature: bytes,
-) -> bool:
-    """
-    التحقق من XMLDSig ECDSA SignatureValue
-    بصيغة r || s.
-    """
-
-    if not isinstance(
-        public_key,
-        ec.EllipticCurvePublicKey,
-    ):
-        return False
-
-    key_size = (
-        public_key.curve.key_size
-    )
-
-    component_size = (
-        (key_size + 7) // 8
-    )
-
-    expected_size = (
-        component_size * 2
-    )
-
-    if len(raw_signature) != expected_size:
-        return False
-
-    r = int.from_bytes(
-        raw_signature[:component_size],
-        "big",
-    )
-
-    s = int.from_bytes(
-        raw_signature[component_size:],
-        "big",
-    )
-
-    der_signature = encode_dss_signature(
-        r,
-        s,
-    )
-
+def _ecdsa_verify(public_key, data: bytes, raw_signature: bytes) -> bool:
     try:
+        if len(data) != 32:
+            return False
+        decode_dss_signature(raw_signature)
         public_key.verify(
-            der_signature,
+            raw_signature,
             data,
-            ec.ECDSA(
-                hashes.SHA256()
-            ),
+            ec.ECDSA(hashes.SHA256())
         )
-
         return True
-
     except Exception:
         return False
 
@@ -1033,6 +958,20 @@ def _create_ubl_signature_container(
             ubl_signature_container[0]
         )
 
+        existing_information = (
+            ubl_document_signatures.findall(
+                _qname(
+                    SAC_NS,
+                    "SignatureInformation",
+                )
+            )
+        )
+
+        for old_information in existing_information:
+            ubl_document_signatures.remove(
+                old_information
+            )
+
         signature_information = etree.SubElement(
             ubl_document_signatures,
             _qname(
@@ -1042,13 +981,24 @@ def _create_ubl_signature_container(
         )
 
         return signature_information
-
     extension = etree.SubElement(
         extensions,
         _qname(
             EXT_NS,
             "UBLExtension",
         ),
+    )
+
+    extension_uri = etree.SubElement(
+        extension,
+        _qname(
+            EXT_NS,
+            "ExtensionURI",
+        ),
+    )
+
+    extension_uri.text = (
+        "urn:oasis:names:specification:ubl:dsig:enveloped:xades"
     )
 
     extension_content = etree.SubElement(
@@ -1058,7 +1008,6 @@ def _create_ubl_signature_container(
             "ExtensionContent",
         ),
     )
-
     ubl_document_signatures = etree.SubElement(
         extension_content,
         _qname(
@@ -1263,7 +1212,7 @@ def sign_invoice_xml(
 
     raw_signature = _ecdsa_sign(
         private_key,
-        canonical_signed_info,
+        base64.b64decode(invoice_hash_base64, validate=True),
     )
 
     signature_value_base64 = (
@@ -1379,11 +1328,61 @@ def sign_invoice_xml(
             root
         )
     )
+    SBC_NS = (
+        "urn:oasis:names:specification:ubl:schema:xsd:"
+        "SignatureBasicComponents-2"
+    )
 
+    signature_id = etree.SubElement(
+        signature_information,
+        _qname(CBC_NS, "ID"),
+        nsmap={"cbc": CBC_NS},
+    )
+
+    signature_id.text = (
+        "urn:oasis:names:specification:ubl:signature:1"
+    )
+
+    referenced_signature_id = etree.SubElement(
+        signature_information,
+        _qname(SBC_NS, "ReferencedSignatureID"),
+        nsmap={"sbc": SBC_NS},
+    )
+
+    referenced_signature_id.text = (
+        "urn:oasis:names:specification:ubl:signature:Invoice"
+    )
     signature_information.append(
         signature
     )
 
+    # Recalculate SignedProperties hash in final XML context
+    signed_properties_hash_base64 = (
+        _calculate_signed_properties_hash(
+            signed_properties
+        )
+    )
+
+    properties_digest = signed_info.xpath(
+        "./ds:Reference[@URI='#xadesSignedProperties']/ds:DigestValue",
+        namespaces={"ds": DS_NS},
+    )[0]
+
+    properties_digest.text = signed_properties_hash_base64
+
+    # Sign SignedInfo in final XML context
+    canonical_signed_info = _canonicalize_c14n11(
+        signed_info
+    )
+
+    raw_signature = _ecdsa_sign(
+        private_key,
+        base64.b64decode(invoice_hash_base64, validate=True),
+    )
+
+    signature_value.text = base64.b64encode(
+        raw_signature
+    ).decode("ascii")
     # =====================================================
     # Final XML
     # =====================================================
@@ -1467,13 +1466,13 @@ def get_signature_components(
     invoice_reference = signature.xpath(
         "./*[local-name()='SignedInfo']"
         "/*[local-name()='Reference' "
-        "and @Id='invoice-SignedData']"
+        "and @Id='invoiceSignedData']"
     )
 
     properties_reference = signature.xpath(
         "./*[local-name()='SignedInfo']"
         "/*[local-name()='Reference' "
-        "and @URI='#xades-SignedProperties']"
+        "and @URI='#xadesSignedProperties']"
     )
 
     signature_value = signature.xpath(
@@ -1545,8 +1544,8 @@ def verify_invoice_signature(
     التحقق محليًا من:
 
     1. وجود Signature.
-    2. وجود invoice-SignedData.
-    3. وجود xades-SignedProperties.
+    2. وجود invoiceSignedData.
+    3. وجود xadesSignedProperties.
     4. إعادة حساب Invoice Hash.
     5. مقارنة Invoice Hash مع DigestValue.
     6. إعادة حساب SignedProperties Hash.
@@ -1588,7 +1587,7 @@ def verify_invoice_signature(
 
         invoice_reference_list = signed_info.xpath(
             "./*[local-name()='Reference' "
-            "and @Id='invoice-SignedData']"
+            "and @Id='invoiceSignedData']"
         )
 
         if len(invoice_reference_list) != 1:
@@ -1638,7 +1637,7 @@ def verify_invoice_signature(
 
         properties_reference_list = signed_info.xpath(
             "./*[local-name()='Reference' "
-            "and @URI='#xades-SignedProperties']"
+            "and @URI='#xadesSignedProperties']"
         )
 
         if len(properties_reference_list) != 1:
@@ -1733,7 +1732,7 @@ def verify_invoice_signature(
 
         return _ecdsa_verify(
             certificate.public_key(),
-            canonical_signed_info,
+            base64.b64decode(expected_invoice_hash, validate=True),
             raw_signature,
         )
 
@@ -1824,7 +1823,7 @@ def validate_signature_structure(
         invoice_reference = signature.xpath(
             "./*[local-name()='SignedInfo']"
             "/*[local-name()='Reference' "
-            "and @Id='invoice-SignedData']"
+            "and @Id='invoiceSignedData']"
         )
 
         result["checks"][
@@ -1834,7 +1833,7 @@ def validate_signature_structure(
         properties_reference = signature.xpath(
             "./*[local-name()='SignedInfo']"
             "/*[local-name()='Reference' "
-            "and @URI='#xades-SignedProperties']"
+            "and @URI='#xadesSignedProperties']"
         )
 
         result["checks"][

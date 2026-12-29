@@ -1,4 +1,5 @@
 
+from .storage import validate_zatca_storage_root
 import os
 
 from cryptography import x509
@@ -391,6 +392,8 @@ def generate_and_save_zatca_files(
     مع حماية الملفات الموجودة.
     """
 
+    media_root = validate_zatca_storage_root(media_root)
+
     if not media_root:
         raise ValueError("MEDIA_ROOT غير محدد.")
 
@@ -759,6 +762,8 @@ def generate_and_save_simulation_v2_files(
     إنشاء وحفظ ملفات المحاكاة V2 في مجلد مستقل.
     لا يعدّل ملفات المحاكاة القديمة ولا قاعدة البيانات.
     """
+
+    media_root = validate_zatca_storage_root(media_root)
 
     if not media_root:
         raise ValueError("MEDIA_ROOT غير محدد.")

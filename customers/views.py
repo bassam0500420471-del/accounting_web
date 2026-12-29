@@ -1,6 +1,6 @@
 
 import json
-
+import re
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db.models import Sum
 from django.http import JsonResponse, HttpResponse
@@ -13,7 +13,44 @@ from sales.models import SalesInvoice
 from accounting.models import Account
 from .forms import CustomerForm
 
+def _validate_national_address(data):
 
+    building_no = (
+        data.get("building_no") or ""
+    ).strip()
+
+    district = (
+        data.get("district") or ""
+    ).strip()
+
+    additional_no = (
+        data.get("additional_no") or ""
+    ).strip()
+
+    if building_no and not re.fullmatch(
+        r"[0-9]{4}", building_no
+    ):
+        raise ValueError(
+            "رقم المبنى يجب أن يتكون من أربعة أرقام."
+        )
+
+    if additional_no and not re.fullmatch(
+        r"[0-9]{4}", additional_no
+    ):
+        raise ValueError(
+            "الرقم الإضافي يجب أن يتكون من أربعة أرقام."
+        )
+
+    if len(district) > 100:
+        raise ValueError(
+            "اسم الحي يجب ألا يتجاوز 100 حرف."
+        )
+
+    return {
+        "building_no": building_no or None,
+        "district": district or None,
+        "additional_no": additional_no or None,
+    }
 def _get_company(request):
     """
     إرجاع شركة المستخدم الحالي بطريقة آمنة.
@@ -124,6 +161,16 @@ def customer_create(request):
 
     if request.method == "POST":
 
+        try:
+            national_address = _validate_national_address(
+                request.POST
+            )
+        except ValueError as exc:
+            return HttpResponse(
+                str(exc),
+                status=400,
+            )
+
         customer = Customer.objects.create(
             company=company,
             customer_type=request.POST.get("customer_type"),
@@ -137,6 +184,11 @@ def customer_create(request):
             email=request.POST.get("email"),
             street1=request.POST.get("street1"),
             street2=request.POST.get("street2"),
+
+            building_no=national_address["building_no"],
+            district=national_address["district"],
+            additional_no=national_address["additional_no"],
+
             city=request.POST.get("city"),
             region=request.POST.get("region"),
             postal_code=request.POST.get("postal_code"),
@@ -326,6 +378,17 @@ def customer_edit(request, pk):
     )
 
     if request.method == "POST":
+
+        try:
+            national_address = _validate_national_address(
+                request.POST
+            )
+        except ValueError as exc:
+            return HttpResponse(
+                str(exc),
+                status=400,
+            )
+
         customer.customer_type = request.POST.get("customer_type")
         customer.commercial_name = request.POST.get("commercial_name")
         customer.name_en = request.POST.get("name_en")
@@ -338,6 +401,11 @@ def customer_edit(request, pk):
         customer.email = request.POST.get("email")
         customer.street1 = request.POST.get("street1")
         customer.street2 = request.POST.get("street2")
+
+        for field, value in national_address.items():
+            if field in request.POST:
+                setattr(customer, field, value)
+
         customer.city = request.POST.get("city")
         customer.region = request.POST.get("region")
         customer.postal_code = request.POST.get("postal_code")

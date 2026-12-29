@@ -412,12 +412,26 @@ class SalesItem(models.Model):
         default=Decimal("15.00")
     )
 
+    tax_category = models.CharField(
+        max_length=1,
+        choices=Product.TAX_CATEGORY_CHOICES,
+        blank=True,
+        default="",
+        verbose_name="التصنيف الضريبي"
+    )
+
+    tax_exemption_reason_code = models.CharField(
+        max_length=50,
+        blank=True,
+        default="",
+        verbose_name="رمز السبب الضريبي"
+    )
+
     total = models.DecimalField(
         max_digits=10,
         decimal_places=2,
         default=Decimal("0.00")
     )
-
     cost_center = models.ForeignKey(
         CostCenter,
         null=True,
@@ -740,6 +754,23 @@ class ReturnInvoice(models.Model):
 # ✔ أصناف المرتجع
 # ==========================================================
 class ReturnItem(models.Model):
+    tax_category = models.CharField(
+        max_length=1,
+        choices=[
+            ("S", "Standard rated"),
+            ("Z", "Zero rated"),
+            ("E", "Exempt"),
+            ("O", "Outside scope"),
+        ],
+        blank=True,
+        default="",
+    )
+    tax_exemption_reason_code = models.CharField(
+        max_length=50,
+        blank=True,
+        default="",
+    )
+
 
     return_invoice = models.ForeignKey(
         ReturnInvoice,
